@@ -1,0 +1,832 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dataset Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .highlight-outliers tr { background-color: #fca5a5; }
+    .highlight-outliers th { background-color: #ef4444; color: white; }
+    .cleaned-table tr { background-color: #d1fae5; }
+    .cleaned-table th { background-color: #10b981; color: white; }
+    .sidebar { position: sticky; top: 2rem; }
+    #myChart { max-width: 800px; max-height: 400px; width: 100%; height: auto; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <div class="max-w-7xl mx-auto py-8 px-4">
+     
+    <h1 class="text-3xl font-bold text-center mb-8">📊 Dataset Analyzer with AI</h1>
+
+    <div class="flex gap-8">
+       Main Content
+      <div class="flex-1 space-y-8">
+        
+        
+        <div class="bg-white p-6 rounded shadow">
+          <h2 class="text-xl font-bold mb-4">📂 Upload → Preview → Null Handling</h2>
+          <form action="/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div>
+              <label class="block font-semibold">Upload CSV:</label>
+              <input type="file" name="file" accept=".csv" required class="mt-1 block w-full border p-2 rounded">
+            </div>
+            <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded hover:bg-blue-900">Upload</button>
+          </form>
+
+          {% if show_preview_button %}
+          <form action="/preview" method="POST" class="mt-4 inline-block">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Preview</button>
+          </form>
+          {% endif %}
+
+          {% if show_null_handling %}
+          <form action="/preprocess" method="POST" class="space-y-4 mt-6">
+            <div>
+              <label class="block mb-2 font-medium">Null Handling Strategy:</label>
+              <select name="fill_strategy" class="w-full p-2 border rounded" required>
+                <option value="drop">Drop</option>
+                <option value="ffill">Forward Fill</option>
+                <option value="bfill">Backward Fill</option>
+                <option value="mode">Fill with Mode</option>
+                <option value="mean">Fill with Mean</option>
+              </select>
+            </div>
+            <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Run Null Handling</button>
+          </form>
+          {% endif %}
+        </div>
+
+       
+        {% if logs %}
+          <div class="bg-yellow-50 p-4 rounded border mt-4">
+            <h2 class="text-xl font-bold mb-2">📝 Preprocessing Log</h2>
+            <ul class="list-disc list-inside space-y-1 text-gray-800">
+              {% for log in logs %}
+                <li>{{ log }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+      
+        {% if preview_table %}
+          <div class="bg-white p-6 rounded shadow overflow-x-auto">
+            <h2 class="text-xl font-bold mb-2">👀 Preview Dataset</h2>
+            {{ preview_table|safe }}
+          </div>
+        {% endif %}
+
+        
+        {% if table_data %}
+          <div class="bg-white p-6 rounded shadow overflow-x-auto">
+            <h2 class="text-xl font-bold mb-2">📊 Cleaned Dataset</h2>
+            {{ table_data|safe }}
+          </div>
+        {% endif %}
+
+       
+        <div class="bg-white p-6 rounded shadow">
+          <h2 class="text-xl font-bold mb-4">🚩 Outlier Detection</h2>
+          <form action="/detect_outliers" method="POST" class="mt-8 bg-blue-50 p-4 rounded border space-y-4">
+            <select name="outlier_method" class="w-full border p-2 rounded" required>
+              <option value="zscore">Z-score</option>
+              <option value="iqr">IQR</option>
+            </select>
+            <button type="submit" class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">Detect Outliers</button>
+          </form>
+        </div>
+
+        {% if outlier_logs %}
+          <div class="mt-6 bg-yellow-100 p-4 border rounded">
+            <h2 class="text-lg font-bold mb-2">🚩 Outlier Detection Log</h2>
+            <ul class="list-disc list-inside space-y-1 text-gray-800">
+              {% for log in outlier_logs %} <li>{{ log }}</li>{% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if outlier_table %}
+          <div class="bg-white p-6 rounded shadow overflow-x-auto">
+            <h2 class="text-xl font-bold mb-2 text-red-600">📌 Detected Outliers</h2>
+            {{ outlier_table|safe }}
+          </div>
+        {% endif %}
+
+        {% if show_handling_options %}
+          <div class="bg-white p-6 rounded shadow">
+            <h2 class="text-lg font-bold mb-2">⚙ Handle Outliers</h2>
+            <form action="/handle_outliers" method="POST" class="mt-6 bg-gray-50 p-4 rounded border space-y-4">
+              <select name="outlier_action" class="w-full border p-2 rounded" required>
+                <option value="remove">Remove</option>
+                <option value="transform">Transform (IQR Capping)</option>
+              </select>
+              <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">Apply</button>
+            </form>
+          </div>
+        {% endif %}
+
+        {% if post_outlier_table %}
+          <div class="bg-white p-6 rounded shadow overflow-x-auto">
+            <h2 class="text-xl font-bold mb-2 text-green-700">✅ Final Dataset</h2>
+            {{ post_outlier_table|safe }}
+          </div>
+        {% endif %}
+
+       
+        <div class="bg-white p-6 rounded shadow">
+          <h2 class="text-xl font-bold mb-4">🔍 Data Types</h2>
+
+          <form action="/show_dtypes" method="post" class="mt-4">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+              Show Current Data Types
+            </button>
+          </form>
+
+          {% if dtype_info %}
+          <div class="mt-4 p-4 border rounded bg-gray-50">
+            <h2 class="text-lg font-bold mb-4">Current Column Data Types</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {% for i in range(0, dtype_info|length, 5) %}
+              <div class="bg-white p-3 rounded shadow">
+                {% for j in range(i, i+5) %}
+                  {% if j < dtype_info|length %}
+                    {% set col_name, col_type = dtype_info[j].split(':', 1) %}
+                    <div class="py-1 border-b last:border-none">
+                      {{ col_name }}: <strong>{{ col_type.strip() }}</strong>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if dtype_info and not show_dtype_form and not dtype_logs %}
+            <form action="/ask_conversion" method="post" class="mt-4 space-y-2">
+              <p class="font-semibold">Do you want to convert <code>object</code> columns to <code>int</code>?</p>
+              <label><input type="radio" name="conversion_choice" value="yes" required> Yes</label>
+              <label class="ml-4"><input type="radio" name="conversion_choice" value="no" required> No</label>
+              <br>
+              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+            </form>
+          {% endif %}
+
+          {% if show_dtype_form %}
+            <form action="/convert_dtypes" method="post" class="mt-4 space-y-2">
+              <h3 class="font-semibold mb-2">Select object columns to convert:</h3>
+              {% for col in dtype_columns %}
+                <label class="block">
+                  <input type="checkbox" name="convert_cols" value="{{ col }}"> {{ col }}
+                </label>
+              {% endfor %}
+              <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Convert</button>
+            </form>
+          {% endif %}
+
+          {% if dtype_logs %}
+            <div class="mt-4 bg-yellow-50 p-3 rounded">
+              <h2 class="text-lg font-bold mb-2">📝 Conversion Logs</h2>
+              <ul>
+                {% for log in dtype_logs %}<li>{{ log }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if updated_dtype_info %}
+            <div class="mt-4 p-4 border rounded bg-green-50">
+              <h2 class="text-lg font-bold mb-2">Updated Column Data Types</h2>
+              {{ updated_dtype_info|safe }}
+            </div>
+          {% endif %}
+        </div>
+
+        
+        <div class="bg-white p-6 rounded shadow">
+          <h2 class="text-xl font-bold mb-4">📈 Visualize Data</h2>
+          
+          <form id="viz-form" class="mb-6 p-4 border rounded bg-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+              <div>
+                <label class="font-semibold">Chart Type</label>
+                <select name="chart_type" id="chart_type" class="w-full p-2 border rounded">
+                  <option value="bar">Bar</option>
+                  <option value="line">Line</option>
+                  <option value="pie">Pie</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold">X-axis</label>
+                <select name="x_col" id="x_col" class="w-full p-2 border rounded">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold">Y-axis</label>
+                <select name="y_col" id="y_col" class="w-full p-2 border rounded">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+              <div id="color-select-wrapper">
+                <label class="font-semibold">Select Color</label>
+                <select id="color_col" name="color_col" class="w-full border rounded p-2">
+                  <option value="blue">Blue</option>
+                  <option value="red">Red</option>
+                  <option value="green">Green</option>
+                  <option value="orange">Orange</option>
+                  <option value="purple">Purple</option>
+                  <option value="yellow">Yellow</option>
+                  <option value="pink">Pink</option>
+                  <option value="cyan">Cyan</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Generate Chart</button>
+          </form>
+
+          
+          <div id="chart-container" class="mt-4">
+            <div class="ai-message text-gray-700 mb-2"></div>
+            <div class="bg-gray-50 p-4 rounded shadow">
+              <canvas id="myChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+     
+      <div class="w-80 sidebar">
+        <div class="bg-white p-6 rounded shadow">
+          <h2 class="text-xl font-bold mb-4">🤖 AI Assistant</h2>
+          <p class="text-sm text-gray-600 mb-4">Ask me anything about your dataset!</p>
+          
+          <form method="POST" action="/query" class="space-y-3">
+            <textarea name="user_query" rows="4" required class="w-full p-3 border rounded resize-none" 
+                      placeholder="E.g., What columns are numeric?&#10;What's the best chart for this data?&#10;How should I handle missing values?"></textarea>
+            <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors">
+              Ask AI
+            </button>
+          </form>
+          
+          {% if ai_response %}
+            <div class="mt-4 bg-blue-50 p-4 rounded border">
+              <div class="flex items-center mb-2">
+                <span class="text-blue-600 text-lg">💡</span>
+                <strong class="ml-2 text-blue-800">AI Response:</strong>
+              </div>
+              <div class="text-blue-900 text-sm leading-relaxed">{{ ai_response }}</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="{{ url_for('static', filename='visualization.js') }}"></script>
+</body>
+</html> -->
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dataset Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .highlight-outliers tr { background-color: #fca5a5; }
+    .highlight-outliers th { background-color: #ef4444; color: white; }
+    .cleaned-table tr { background-color: #d1fae5; }
+    .cleaned-table th { background-color: #10b981; color: white; }
+    #myChart { max-width: 800px; max-height: 400px; width: 100%; height: auto; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <div class="max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-sm space-y-6">
+     
+    <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">📊 Dataset Analyzer with AI</h1>
+
+    <div class="space-y-8">
+      <div class="bg-white p-6 rounded shadow">
+        <h2 class="text-xl font-bold mb-4">📂 Upload → Preview → Null Handling</h2>
+        <form action="/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
+          <div>
+            <label class="block font-semibold">Upload CSV:</label>
+            <input type="file" name="file" accept=".csv" required class="mt-1 block w-full border p-2 rounded">
+          </div>
+          <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors">Upload</button>
+        </form>
+
+        {% if show_preview_button %}
+        <form action="/preview" method="POST" class="mt-4 inline-block">
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Preview</button>
+        </form>
+        {% endif %}
+
+        {% if preview_table %}
+        <div class="bg-white p-6 rounded shadow overflow-x-auto">
+          <h2 class="text-xl font-bold mb-2">👀 Preview Dataset</h2>
+          <div class="mb-3 text-gray-700">
+            <p><strong>Rows:</strong> {{ preview_rows }}</p>
+            <p><strong>Columns:</strong> {{ preview_cols }}</p>
+            <p><strong>Duplicate Values:</strong> {{ preview_duplicates }}</p>
+            <p><strong>Null Values:</strong> {{ preview_nulls }}</p>
+          </div>
+          {{ preview_table|safe }}
+        </div>
+      {% endif %}
+
+        {% if show_null_handling %}
+        <form action="/preprocess" method="POST" class="space-y-4 mt-6">
+          <div>
+            <label class="block mb-2 font-medium">Null Handling Strategy:</label>
+            <select name="fill_strategy" class="w-full p-2 border rounded" required>
+              <option value="drop">Drop</option>
+              <option value="ffill">Forward Fill</option>
+              <option value="bfill">Backward Fill</option>
+              <option value="mode">Fill with Mode</option>
+              <option value="mean">Fill with Mean</option>
+            </select>
+          </div>
+          <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors">Run Null Handling</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if logs %}
+        <div class="bg-yellow-50 p-4 rounded border mt-4">
+          <h2 class="text-xl font-bold mb-2">📝 Preprocessing Log</h2>
+          <ul class="list-disc list-inside space-y-1 text-gray-800">
+            {% for log in logs %}
+              <li>{{ log }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      
+
+      {% if table_data %}
+        <div class="bg-white p-6 rounded shadow overflow-x-auto">
+          <h2 class="text-xl font-bold mb-2">📊 Cleaned Dataset</h2>
+          {{ table_data|safe }}
+        </div>
+      {% endif %}
+
+
+      <div class="bg-white p-6 rounded shadow">
+        <h2 class="text-xl font-bold mb-4">🚩 Outlier Detection</h2>
+        <form action="/detect_outliers" method="POST" class="mt-8 bg-blue-50 p-4 rounded-lg border border-blue-200 space-y-4">
+          <select name="outlier_method" class="w-full border p-2 rounded" required>
+            <option value="zscore">Z-score</option>
+            <option value="iqr">IQR</option>
+          </select>
+          <button type="submit" class="bg-yellow-600 text-white px-4 py-2 rounded-md hover:bg-yellow-700 transition-colors">Detect Outliers</button>
+        </form>
+      </div>
+
+      {% if outlier_logs %}
+        <div class="mt-6 bg-yellow-100 p-4 border rounded">
+          <h2 class="text-lg font-bold mb-2">🚩 Outlier Detection Log</h2>
+          <ul class="list-disc list-inside space-y-1 text-gray-800">
+            {% for log in outlier_logs %} <li>{{ log }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if outlier_table %}
+        <div class="bg-white p-6 rounded shadow overflow-x-auto">
+          <h2 class="text-xl font-bold mb-2 text-red-600">📌 Detected Outliers</h2>
+          {{ outlier_table|safe }}
+        </div>
+      {% endif %}
+
+      {% if show_handling_options %}
+        <div class="bg-white p-6 rounded shadow">
+          <h2 class="text-lg font-bold mb-2">⚙ Handle Outliers</h2>
+          <form action="/handle_outliers" method="POST" class="mt-6 bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-4">
+            <select name="outlier_action" class="w-full border p-2 rounded" required>
+              <option value="remove">Remove</option>
+              <option value="transform">Transform (IQR Capping)</option>
+            </select>
+            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors">Apply</button>
+          </form>
+        </div>
+      {% endif %}
+
+      {% if post_outlier_table %}
+        <div class="bg-white p-6 rounded shadow overflow-x-auto">
+          <h2 class="text-xl font-bold mb-2 text-green-700">✅ Final Dataset</h2>
+          {{ post_outlier_table|safe }}
+        </div>
+      {% endif %}
+
+      
+      {% if show_download_button %}
+        <div class="mt-4">
+            <a href="{{ url_for('download_file') }}" 
+              class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors">
+              Download Processed Data
+            </a>
+        </div>
+      {% endif %}
+
+      <div class="bg-white p-6 rounded shadow">
+        <h2 class="text-xl font-bold mb-4">🔍 Data Types</h2>
+         <form action="/show_dtypes" method="post" class="mt-4">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+              Show Current Data Types
+            </button>
+          </form>
+
+          {% if dtype_info %}
+          <div class="mt-4 p-4 border rounded bg-gray-50">
+            <h2 class="text-lg font-bold mb-4">Current Column Data Types</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {% for i in range(0, dtype_info|length, 5) %}
+              <div class="bg-white p-3 rounded shadow">
+                {% for j in range(i, i+5) %}
+                  {% if j < dtype_info|length %}
+                    {% set col_name, col_type = dtype_info[j].split(':', 1) %}
+                    <div class="py-1 border-b last:border-none">
+                      {{ col_name }}: <strong>{{ col_type.strip() }}</strong>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- {% if dtype_info and not show_dtype_form and not dtype_logs %}
+            <form action="/ask_conversion" method="post" class="mt-4 space-y-2">
+              <p class="font-semibold">Do you want to convert <code>object</code> columns to <code>int</code>?</p>
+              <label><input type="radio" name="conversion_choice" value="yes" required> Yes</label>
+              <label class="ml-4"><input type="radio" name="conversion_choice" value="no" required> No</label>
+              <br>
+              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+            </form>
+          {% endif %}
+
+          {% if show_dtype_form %}
+            <form action="/convert_dtypes" method="post" class="mt-4 space-y-2">
+              <h3 class="font-semibold mb-2">Select object columns to convert:</h3>
+              {% for col in dtype_columns %}
+                <label class="block">
+                  <input type="checkbox" name="convert_cols" value="{{ col }}"> {{ col }}
+                </label>
+              {% endfor %}
+              <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Convert</button>
+            </form>
+          {% endif %}
+
+          {% if dtype_logs %}
+            <div class="mt-4 bg-yellow-50 p-3 rounded">
+              <h2 class="text-lg font-bold mb-2">📝 Conversion Logs</h2>
+              <ul>
+                {% for log in dtype_logs %}<li>{{ log }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if updated_dtype_info %}
+            <div class="mt-4 p-4 border rounded bg-green-50">
+              <h2 class="text-lg font-bold mb-2">Updated Column Data Types</h2>
+              {{ updated_dtype_info|safe }}
+            </div>
+          {% endif %}
+      </div> -->
+
+      <div class="bg-white p-6 rounded shadow">
+        <h2 class="text-xl font-bold mb-4">📈 Visualize Data</h2>
+        <form id="viz-form" class="mb-6 p-4 border rounded-lg bg-gray-50">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+              <div>
+                <label class="font-semibold">Chart Type</label>
+                <select name="chart_type" id="chart_type" class="w-full p-2 border rounded">
+                  <option value="bar">Bar</option>
+                  <option value="line">Line</option>
+                  <option value="pie">Pie</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold">X-axis</label>
+                <select name="x_col" id="x_col" class="w-full p-2 border rounded">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold">Y-axis</label>
+                <select name="y_col" id="y_col" class="w-full p-2 border rounded">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+              <div id="color-select-wrapper">
+                <label class="font-semibold">Select Color</label>
+                <select id="color_col" name="color_col" class="w-full border rounded p-2">
+                  <option value="blue">Blue</option>
+                  <option value="red">Red</option>
+                  <option value="green">Green</option>
+                  <option value="orange">Orange</option>
+                  <option value="purple">Purple</option>
+                  <option value="yellow">Yellow</option>
+                  <option value="pink">Pink</option>
+                  <option value="cyan">Cyan</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">Generate Chart</button>
+          </form>
+
+          
+          <div id="chart-container" class="mt-4">
+            <div class="ai-message text-gray-700 mb-2"></div>
+            <div class="bg-gray-50 p-4 rounded shadow">
+              <canvas id="myChart"></canvas>
+            </div>
+            <div class="flex gap-3 mt-4">
+              <button id="download-single" class="bg-blue-600 text-white px-4 py-2 rounded">
+                Download Single Chart
+              </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Controls -->
+      <div class="bg-white p-6 rounded shadow">
+        <h2 class="text-xl font-bold mb-4">📊 Dashboard — Build multiple charts</h2>
+
+        <div class="flex gap-3 mb-3">
+          <button id="add-chart" class="bg-blue-600 text-white px-4 py-2 rounded">+ Add Chart</button>
+          <button id="generate-all" class="bg-green-600 text-white px-4 py-2 rounded">Generate All Charts</button>
+          <button id="clear-dashboard" class="bg-gray-300 text-black px-4 py-2 rounded">Clear</button>
+        </div>
+
+        <div id="chart-builder-list" class="space-y-3">
+          <!-- Chart config blocks will be appended here -->
+        </div>
+
+  <hr class="my-4">
+
+  <div id="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- generated charts will appear here as canvases -->
+  </div>
+</div>
+
+<button id="download-dashboard" class="bg-purple-600 text-white px-4 py-2 rounded">
+  Download Dashboard as PNG
+</button>
+
+
+      <!-- AI Assistant moved here -->
+      <div class="bg-white p-6 rounded shadow">
+        <h2 class="text-xl font-bold mb-4">🤖 AI Assistant</h2>
+        <p class="text-sm text-gray-600 mb-4">Ask me anything about your dataset!</p>
+        <form method="POST" action="/query" class="space-y-3">
+          <textarea name="user_query" rows="4" required class="w-full p-3 border rounded resize-none" 
+                    placeholder="E.g., What columns are numeric?&#10;What's the best chart for this data?&#10;How should I handle missing values?"></textarea>
+          <button type="submit" class="w-full bg-black text-white px-4 py-2 rounded-md hover:bg-gray-800 transition-colors">
+            Ask AI
+          </button>
+        </form>
+        {% if ai_response %}
+          <div class="mt-4 bg-blue-50 p-4 rounded border">
+            <div class="flex items-center mb-2">
+              <span class="text-blue-600 text-lg">💡</span>
+              <strong class="ml-2 text-blue-800">AI Response:</strong>
+            </div>
+            <div class="text-blue-900 text-sm leading-relaxed">{{ ai_response }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='visualization.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    function makeOption(value, label) {
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = label || value;
+    return opt;
+  }
+
+  // We'll request columns from your endpoint to populate selects
+  let availableX = [], availableY = [];
+  async function loadColumns(chartType='bar', builderSelects=null) {
+    try {
+      const resp = await fetch(`/get_columns_by_type?chart_type=${chartType}`);
+      const data = await resp.json();
+      if (data.success) {
+        availableX = data.x_cols || [];
+        availableY = data.y_cols || [];
+        if (builderSelects) populateSelects(builderSelects);
+      } else {
+        console.warn("Could not load columns:", data.error);
+      }
+    } catch (err) {
+      console.error("Error loading columns:", err);
+    }
+  }
+
+  function populateSelects(selectGroup) {
+    // selectGroup: {xSelect, ySelect}
+    const {xSelect, ySelect, colorSelect} = selectGroup;
+    xSelect.innerHTML = ''; ySelect.innerHTML = '';
+    availableX.forEach(c => xSelect.appendChild(makeOption(c)));
+    availableY.forEach(c => ySelect.appendChild(makeOption(c)));
+    // color select can reuse availableX (categorical) or be free text; we keep simple
+    if (colorSelect) {
+      colorSelect.innerHTML = '';
+      const colorOptions = ['blue','red','green','orange','purple','yellow','pink','cyan'];
+      colorOptions.forEach(c => colorSelect.appendChild(makeOption(c)));
+    }
+  }
+
+  // Create a chart-config UI block
+  function createChartBuilder() {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'p-3 border rounded bg-gray-50 chart-config';
+
+    const typeRow = document.createElement('div');
+    typeRow.className = 'flex gap-3 mb-2';
+
+    const chartType = document.createElement('select');
+    chartType.className = 'chart-type border px-2 py-1';
+    ['bar','line','pie'].forEach(t => chartType.appendChild(makeOption(t)));
+    const xSelect = document.createElement('select');
+    xSelect.className = 'x-col border px-2 py-1';
+    const ySelect = document.createElement('select');
+    ySelect.className = 'y-col border px-2 py-1';
+    const colorSelect = document.createElement('select');
+    colorSelect.className = 'color-col border px-2 py-1';
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'bg-red-500 text-white px-2 py-1 rounded';
+    removeBtn.textContent = 'Remove';
+    removeBtn.onclick = () => wrapper.remove();
+
+    typeRow.appendChild(chartType);
+    typeRow.appendChild(xSelect);
+    typeRow.appendChild(ySelect);
+    typeRow.appendChild(colorSelect);
+    typeRow.appendChild(removeBtn);
+
+    wrapper.appendChild(typeRow);
+
+    // populate options (async)
+    const selects = { xSelect, ySelect, colorSelect };
+    loadColumns(chartType.value, selects); // populate initially
+
+    // If chart type changes, some selects may change semantics — keep them loaded
+    chartType.addEventListener('change', () => loadColumns(chartType.value, selects));
+
+    return wrapper;
+  }
+
+  // Add chart builder block
+  document.getElementById('add-chart').addEventListener('click', () => {
+    const list = document.getElementById('chart-builder-list');
+    const block = createChartBuilder();
+    list.appendChild(block);
+  });
+
+  // Clear dashboard
+  document.getElementById('clear-dashboard').addEventListener('click', () => {
+    document.getElementById('dashboard').innerHTML = '';
+  });
+
+  // Generate all charts
+  document.getElementById('generate-all').addEventListener('click', async () => {
+    const builders = Array.from(document.querySelectorAll('.chart-config'));
+    if (builders.length === 0) {
+      alert('Add at least one chart configuration first.');
+      return;
+    }
+
+    const chartsPayload = builders.map(b => {
+      const chart_type = b.querySelector('.chart-type').value;
+      const x_col = b.querySelector('.x-col').value;
+      const y_col = b.querySelector('.y-col').value;
+      const color_col = b.querySelector('.color-col').value;
+      return { chart_type, x_col, y_col, color_col };
+    });
+
+    // call visualize_multiple
+    try {
+      const resp = await fetch('/visualize_multiple', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ charts: chartsPayload })
+      });
+      const data = await resp.json();
+      const dashboard = document.getElementById('dashboard');
+      dashboard.innerHTML = '';
+
+      if (!data.success) {
+        dashboard.innerHTML = `<div class="text-red-600">Error: ${data.error}</div>`;
+        return;
+      }
+
+      // render each chart result
+      data.charts.forEach((c, idx) => {
+        if (!c.success) {
+          const errEl = document.createElement('div');
+          errEl.className = 'text-red-600';
+          errEl.innerHTML = `<strong>Chart ${idx+1} error:</strong> ${c.error || 'Unknown error'}`;
+          dashboard.appendChild(errEl);
+          return;
+        }
+
+        // Create card + canvas
+        const card = document.createElement('div');
+        card.className = 'p-3 bg-white border rounded shadow';
+
+        const title = document.createElement('h3');
+        title.className = 'font-semibold mb-2';
+        title.textContent = `Chart ${idx+1}`;
+        card.appendChild(title);
+
+        const canvas = document.createElement('canvas');
+        canvas.id = `chart-canvas-${idx}`;
+        canvas.style.maxWidth = '100%';
+        canvas.style.height = '300px';
+        card.appendChild(canvas);
+
+        dashboard.appendChild(card);
+
+        // Chart.js expects an object; c.config may be a JSON string (server returns json.dumps)
+        let configObj;
+        try {
+          configObj = (typeof c.config === 'string') ? JSON.parse(c.config) : c.config;
+        } catch (err) {
+          // If parsing fails, show error
+          const errEl = document.createElement('div');
+          errEl.className = 'text-red-600';
+          errEl.innerHTML = `<strong>Chart ${idx+1} parse error:</strong> ${err}`;
+          dashboard.appendChild(errEl);
+          return;
+        }
+
+        // Create Chart
+        try {
+          new Chart(document.getElementById(canvas.id).getContext('2d'), configObj);
+        } catch (err) {
+          const errEl = document.createElement('div');
+          errEl.className = 'text-red-600';
+          errEl.innerHTML = `<strong>Chart ${idx+1} render error:</strong> ${err}`;
+          dashboard.appendChild(errEl);
+        }
+      });
+
+    } catch (err) {
+      console.error("visualize_multiple call failed:", err);
+      alert("Failed to generate charts. Check console for details.");
+    }
+  });
+
+  // Preload one builder by default on page load
+  window.addEventListener('load', () => {
+    document.getElementById('add-chart').click();
+  });
+
+  async function downloadAsPng(elementId, filenamePrefix) {
+  const element = document.getElementById(elementId);
+  if (!element) {
+    alert(`No ${filenamePrefix.replace('_', ' ')} to download.`);
+    return;
+  }
+
+  try {
+    const canvas = await html2canvas(element, { backgroundColor: "#ffffff" }); // Ensures white background
+    const imageUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.href = imageUrl;
+    link.download = `${filenamePrefix}_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.png`;
+    link.click();
+  } catch (err) {
+    alert(`Failed to capture ${filenamePrefix.replace('_', ' ')}.`);
+    console.error(err);
+  }
+}
+
+// Download Single Visualization
+document.getElementById('download-single').addEventListener('click', () => {
+  downloadAsPng('chart-container', 'single_chart'); // Uses your single chart container
+});
+
+// Download Dashboard Visualization
+document.getElementById('download-dashboard').addEventListener('click', () => {
+  downloadAsPng('dashboard', 'dashboard');
+});
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+</html>
