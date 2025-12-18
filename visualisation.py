@@ -12,8 +12,9 @@ if not api_key:
 
 client = Groq(api_key=api_key) if api_key else None
 
-def generate_chart(filename, chart_type, x_col, y_col=None, color_col=None):
-    filepath = os.path.join("processed", filename)
+def generate_chart(filename, chart_type, x_col, y_col=None, color_col=None, user_dir=''):
+    processed_dir = os.path.join(user_dir, "processed") if user_dir else "processed"
+    filepath = os.path.join(processed_dir, filename)
     if not os.path.exists(filepath):
         return None, f"❌ File not found: {filename}", None
 
@@ -73,13 +74,19 @@ def generate_chart(filename, chart_type, x_col, y_col=None, color_col=None):
     # Prepare datasets
     datasets = []
     color_map = {
-        "red": "rgba(239, 68, 68, 0.5)", "blue": "rgba(59, 130, 246, 0.5)",
-        "green": "rgba(16, 185, 129, 0.5)", "orange": "rgba(249, 115, 22, 0.5)",
-        "purple": "rgba(139, 92, 246, 0.5)", "yellow": "rgba(234, 179, 8, 0.5)",
-        "pink": "rgba(236, 72, 153, 0.5)", "cyan": "rgba(6, 182, 212, 0.5)"
+        "blue": "rgba(52, 152, 219, 0.7)",      # Professional Blue
+        "purple": "rgba(155, 89, 182, 0.7)",    # Purple
+        "green": "rgba(46, 204, 113, 0.7)",     # Green
+        "orange": "rgba(230, 126, 34, 0.7)",    # Orange
+        "red": "rgba(231, 76, 60, 0.7)",        # Red
+        "teal": "rgba(26, 188, 156, 0.7)",      # Teal
+        "yellow": "rgba(241, 196, 15, 0.7)",    # Yellow
+        "pink": "rgba(233, 30, 99, 0.7)",       # Pink
+        "indigo": "rgba(63, 81, 181, 0.7)",     # Indigo
+        "cyan": "rgba(0, 188, 212, 0.7)"        # Cyan
     }
-    bg_color = color_map.get(color_col, "rgba(59, 130, 246, 0.5)")
-    border_color = bg_color.replace("0.5", "1")
+    bg_color = color_map.get(color_col, "rgba(52, 152, 219, 0.7)")
+    border_color = bg_color.replace("0.7", "1")
 
     if chart_type == "pie":
         if not y_col:

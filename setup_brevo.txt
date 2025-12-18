@@ -1,0 +1,5 @@
+# Add these lines to your .env file:
+
+BREVO_API_KEY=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
+BREVO_FROM_EMAIL=vickeyvignesh775@gmail.com
+BREVO_FROM_NAME=Dataset Analyzer

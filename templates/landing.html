@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ValueLens - Professional Data Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #2c3e50;
+        }
+
+        /* Aimiko Header */
+        .aimiko-bar {
+            background: #14383c;
+            color: white;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid #e1e8ed;
+            padding: 20px 0;
+            box-shadow: 0 1px 3px rgba(31, 81, 86, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-container img {
+            height: 50px;
+        }
+
+        .brand-text {
+            text-align: left;
+        }
+
+        .brand-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f5156;
+        }
+
+        .brand-tagline {
+            font-size: 10px;
+            color: #5a6c7d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #1f5156;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #1f5156;
+            border: 2px solid #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #1f5156;
+            color: #ffffff;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(255, 255, 255, 0.3);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1f5156 0%, #2d7a82 100%);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 20px;
+            opacity: 0.95;
+            margin-bottom: 10px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero .subtitle {
+            font-size: 18px;
+            font-style: italic;
+            opacity: 0.85;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features {
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 0 20px;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 60px;
+            color: #1f5156;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid #e1e8ed;
+            border-radius: 12px;
+            padding: 30px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(31, 81, 86, 0.15);
+            border-color: #1f5156;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #1f5156;
+        }
+
+        .feature-card p {
+            color: #5a6c7d;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: #14383c;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 80px;
+        }
+
+        .footer-branding {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .footer-branding img {
+            height: 40px;
+        }
+
+        .footer-text {
+            text-align: left;
+        }
+
+        .footer-text .brand-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .footer-text .brand-tag {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .logo-container {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .brand-text {
+                text-align: center;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Aimiko Power Bar -->
+    <div class="aimiko-bar">
+        Powered by Aimiko
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-container">
+                <img src="/static/images/valuelens_logo.png" alt="ValueLens" />
+                <div class="brand-text">
+                    <div class="brand-name">ValueLens</div>
+                    <div class="brand-tagline">Powered by Aimiko</div>
+                </div>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="/login">Sign In</a>
+                <a href="/signup" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>ValueLens</h1>
+        <p>Professional Data Analytics Platform - Unlock insights from your data with AI-powered analysis</p>
+        <p class="subtitle">"Where data reveals its worth"</p>
+        <a href="/signup" class="btn btn-primary" style="font-size: 18px; padding: 16px 36px;">Start Free Trial</a>
+    </div>
+
+    <!-- Features -->
+    <div class="features" id="features">
+        <h2>Powerful Features</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>AI-Powered Analysis</h3>
+                <p>Advanced AI generates queries automatically. Ask questions in plain English and get accurate answers
+                    instantly.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Universal Compatibility</h3>
+                <p>Works with any CSV dataset. Our AI adapts to your data structure seamlessly.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Advanced Visualization</h3>
+                <p>Create beautiful charts and graphs with 10 professional color schemes.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Data Preprocessing</h3>
+                <p>Automatic data cleaning, duplicate removal, and outlier detection for clean analysis.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Dashboard Sharing</h3>
+                <p>Save dashboards and share live links with your team - no login required for viewers.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Secure & Private</h3>
+                <p>Your data stays secure with MongoDB authentication and encrypted sessions.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-branding">
+            <img src="/static/images/aimiko_logo.jpg" alt="Aimiko" />
+            <div class="footer-text">
+                <div class="brand-name">ValueLens</div>
+                <div class="brand-tag">Powered by Aimiko</div>
+            </div>
+        </div>
+        <p>&copy; 2025 Aimiko. All rights reserved.</p>
+        <p style="margin-top: 10px; font-size: 14px; opacity: 0.8;">Professional Data Analytics Platform</p>
+    </footer>
+</body>
+
+</html>

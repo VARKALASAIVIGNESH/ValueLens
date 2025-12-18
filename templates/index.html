@@ -1,832 +1,1328 @@
-<!-- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dataset Analyzer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <style>
-    .highlight-outliers tr { background-color: #fca5a5; }
-    .highlight-outliers th { background-color: #ef4444; color: white; }
-    .cleaned-table tr { background-color: #d1fae5; }
-    .cleaned-table th { background-color: #10b981; color: white; }
-    .sidebar { position: sticky; top: 2rem; }
-    #myChart { max-width: 800px; max-height: 400px; width: 100%; height: auto; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ValueLens - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #f8fafb;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #5a6c7d;
+            --border-color: #e1e8ed;
+            --accent-primary: #1f5156;
+            --accent-secondary: #2d7a82;
+            --accent-dark: #14383c;
+            --shadow: rgba(31, 81, 86, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #151518;
+            --bg-card: #1c1c1f;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --border-color: #27272a;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .user-badge {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .user-badge strong {
+            color: var(--text-primary);
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px 32px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px var(--shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(31, 81, 86, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Form Elements */
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 12px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(31, 81, 86, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(31, 81, 86, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(45, 122, 130, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-warning:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--accent-primary);
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .imputed-cell {
+            background: rgba(220, 53, 69, 0.2);
+            font-weight: 600;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        /* Messages */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid #28a745;
+            color: #28a745;
+        }
+
+        /* Single Chart Section */
+        .chart-container {
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        #myChart {
+            max-height: 400px;
+        }
+
+        /* Dashboard Section */
+        #dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .chart-box h4 {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .chart-box canvas {
+            max-height: 300px;
+        }
+
+        /* AI Chat */
+        .chat-container {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .chat-message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .message-user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .avatar-user {
+            background: var(--accent-primary);
+        }
+
+        .avatar-ai {
+            background: var(--accent-secondary);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message-user .message-content {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .message-ai .message-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .chat-input-area {
+            border-top: 1px solid var(--border-color);
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input-area textarea {
+            flex: 1;
+            resize: none;
+            margin: 0;
+        }
+
+        .chat-input-area button {
+            align-self: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            #dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Logs */
+        .logs {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 14px;
+            margin: 16px 0;
+        }
+
+        .logs ul {
+            list-style: none;
+            padding-left: 16px;
+        }
+
+        .logs li {
+            padding: 4px 0;
+            color: var(--text-primary);
+        }
+
+        .logs li::before {
+            content: "▸ ";
+            color: var(--accent-primary);
+        }
+
+        /* Chart Config Builder */
+        .chart-config-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .chart-config-item .grid {
+            margin-bottom: 8px;
+        }
+
+        .remove-chart-btn {
+            background: #dc3545;
+            color: white;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* Bot Widget Styles */
+        #bot-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        #bot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--shadow);
+            font-size: 24px;
+            transition: transform 0.2s;
+        }
+
+        #bot-button:hover {
+            transform: scale(1.05);
+        }
+
+        #bot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 380px;
+            height: 550px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px var(--shadow);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        #bot-window.active {
+            display: flex;
+        }
+
+        .bot-header {
+            background: var(--accent-primary);
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .bot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg-secondary);
+        }
+
+        .bot-message {
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .bot-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .bot-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        .bot-avatar.ai {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .bot-avatar.user {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .bot-content {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .bot-message.ai .bot-content {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .bot-message.user .bot-content {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .bot-input-area {
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .bot-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .bot-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+    </style>
 </head>
-<body class="bg-gray-100 text-gray-900">
-  <div class="max-w-7xl mx-auto py-8 px-4">
-     
-    <h1 class="text-3xl font-bold text-center mb-8">📊 Dataset Analyzer with AI</h1>
 
-    <div class="flex gap-8">
-       Main Content
-      <div class="flex-1 space-y-8">
-        
-        
-        <div class="bg-white p-6 rounded shadow">
-          <h2 class="text-xl font-bold mb-4">📂 Upload → Preview → Null Handling</h2>
-          <form action="/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
+<body data-theme="light">
+    <!-- Header -->
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="/static/images/valuelens_logo.png" alt="ValueLens" style="height: 65px;" />
             <div>
-              <label class="block font-semibold">Upload CSV:</label>
-              <input type="file" name="file" accept=".csv" required class="mt-1 block w-full border p-2 rounded">
+                <div style="font-size: 26px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px;">
+                    ValueLens</div>
+                <div
+                    style="font-size: 8px; color: #95a5a6; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.6;">
+                    POWERED BY AIMIKO</div>
             </div>
-            <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded hover:bg-blue-900">Upload</button>
-          </form>
-
-          {% if show_preview_button %}
-          <form action="/preview" method="POST" class="mt-4 inline-block">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Preview</button>
-          </form>
-          {% endif %}
-
-          {% if show_null_handling %}
-          <form action="/preprocess" method="POST" class="space-y-4 mt-6">
-            <div>
-              <label class="block mb-2 font-medium">Null Handling Strategy:</label>
-              <select name="fill_strategy" class="w-full p-2 border rounded" required>
-                <option value="drop">Drop</option>
-                <option value="ffill">Forward Fill</option>
-                <option value="bfill">Backward Fill</option>
-                <option value="mode">Fill with Mode</option>
-                <option value="mean">Fill with Mean</option>
-              </select>
-            </div>
-            <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Run Null Handling</button>
-          </form>
-          {% endif %}
         </div>
+        <div class="header-actions">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">☀️</span> <span id="theme-text">Light</span>
+            </button>
+            <div class="user-badge">
+                <strong>{{ username }}</strong>
+            </div>
+            <a href="/profile"><button class="logout-btn"
+                    style="background: var(--accent-primary);">Profile</button></a>
+            <a href="/logout"><button class="logout-btn">Logout</button></a>
+        </div>
+    </div>
 
-       
-        {% if logs %}
-          <div class="bg-yellow-50 p-4 rounded border mt-4">
-            <h2 class="text-xl font-bold mb-2">📝 Preprocessing Log</h2>
-            <ul class="list-disc list-inside space-y-1 text-gray-800">
-              {% for log in logs %}
-                <li>{{ log }}</li>
-              {% endfor %}
-            </ul>
-          </div>
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Alerts -->
+        {% if error %}
+        <div class="alert alert-error">❌ {{ error }}</div>
         {% endif %}
 
-      
+        {% if success %}
+        <div class="alert alert-success">✅ {{ success }}</div>
+        {% endif %}
+
+        <!-- Upload Section -->
+        <div class="card">
+            <div class="card-header">Upload Dataset</div>
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" accept=".csv" required>
+                <button type="submit" class="btn btn-primary">Upload & Preview</button>
+            </form>
+        </div>
+
+        <!-- Preview Section -->
         {% if preview_table %}
-          <div class="bg-white p-6 rounded shadow overflow-x-auto">
-            <h2 class="text-xl font-bold mb-2">👀 Preview Dataset</h2>
-            {{ preview_table|safe }}
-          </div>
-        {% endif %}
+        <div class="card">
+            <div class="card-header">Dataset Preview</div>
 
-        
-        {% if table_data %}
-          <div class="bg-white p-6 rounded shadow overflow-x-auto">
-            <h2 class="text-xl font-bold mb-2">📊 Cleaned Dataset</h2>
-            {{ table_data|safe }}
-          </div>
-        {% endif %}
+            {% if preview_data %}
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.rows }}</span>
+                    <span class="stat-label">Total Rows</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.cols }}</span>
+                    <span class="stat-label">Columns</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.duplicates }}</span>
+                    <span class="stat-label">Duplicates</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.nulls }}</span>
+                    <span class="stat-label">Null Values</span>
+                </div>
+            </div>
+            {% endif %}
 
-       
-        <div class="bg-white p-6 rounded shadow">
-          <h2 class="text-xl font-bold mb-4">🚩 Outlier Detection</h2>
-          <form action="/detect_outliers" method="POST" class="mt-8 bg-blue-50 p-4 rounded border space-y-4">
-            <select name="outlier_method" class="w-full border p-2 rounded" required>
-              <option value="zscore">Z-score</option>
-              <option value="iqr">IQR</option>
-            </select>
-            <button type="submit" class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">Detect Outliers</button>
-          </form>
+            <div class="table-wrapper">
+                {{ preview_table|safe }}
+            </div>
         </div>
+        {% endif %}
+
+        <!-- Preprocessing -->
+        {% if show_null_handling %}
+        <div class="card">
+            <div class="card-header">Data Preprocessing</div>
+            <form action="/preprocess" method="POST">
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Null Handling
+                    Strategy:</label>
+                <select name="fill_strategy" required>
+                    <option value="drop">Drop Rows with Nulls</option>
+                    <option value="ffill">Forward Fill</option>
+                    <option value="bfill">Backward Fill</option>
+                    <option value="mean" selected>Fill with Mean</option>
+                    <option value="mode">Fill with Mode</option>
+                </select>
+
+                <label
+                    style="display: block; margin-bottom: 8px; margin-top: 16px; font-size: 14px; font-weight: 500;">Rows
+                    to Display:</label>
+                <select name="rows_display"
+                    style="padding: 8px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <option value="10" selected>10 rows</option>
+                    <option value="25">25 rows</option>
+                    <option value="50">50 rows</option>
+                    <option value="100">100 rows</option>
+                    <option value="all">All rows</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary">Process Data</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Logs -->
+        {% if logs %}
+        <div class="logs">
+            <strong>Processing Log:</strong>
+            <ul>
+                {% for log in logs %}
+                <li>{{ log }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Processed Data -->
+        {% if table_data %}
+        <div class="card">
+            <div class="card-header">Processed Dataset</div>
+            <div class="table-wrapper">
+                {{ table_data|safe }}
+            </div>
+            {% if session.get('processed_ready') %}
+            <div style="padding: 16px; text-align: center; border-top: 1px solid var(--border-color);">
+                <a href="/download_processed" class="btn btn-success">
+                    Download Processed CSV
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Outlier Detection -->
+        {% if show_outlier_section or outlier_logs %}
+        <div class="card">
+            <div class="card-header">📊 Outlier Detection</div>
+            <form action="/detect_outliers" method="POST">
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Detection
+                    Method:</label>
+                <select name="outlier_method" required
+                    style="width: 100%; padding: 8px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <option value="zscore">Z-Score Method</option>
+                    <option value="iqr">IQR Method</option>
+                </select>
+
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Rows to
+                    Display:</label>
+                <select name="rows_display_outliers"
+                    style="width: 100%; padding: 8px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <option value="10">10 rows</option>
+                    <option value="25">25 rows</option>
+                    <option value="50">50 rows</option>
+                    <option value="100">100 rows</option>
+                    <option value="all" selected>All rows</option>
+                </select>
+
+                <button type="submit" class="btn btn-warning">Detect Outliers</button>
+            </form>
+        </div>
+        {% endif %}
 
         {% if outlier_logs %}
-          <div class="mt-6 bg-yellow-100 p-4 border rounded">
-            <h2 class="text-lg font-bold mb-2">🚩 Outlier Detection Log</h2>
-            <ul class="list-disc list-inside space-y-1 text-gray-800">
-              {% for log in outlier_logs %} <li>{{ log }}</li>{% endfor %}
+        <div class="logs">
+            <strong>🚨 Outlier Detection:</strong>
+            <ul>
+                {% for log in outlier_logs %}
+                <li>{{ log }}</li>
+                {% endfor %}
             </ul>
-          </div>
+        </div>
         {% endif %}
 
         {% if outlier_table %}
-          <div class="bg-white p-6 rounded shadow overflow-x-auto">
-            <h2 class="text-xl font-bold mb-2 text-red-600">📌 Detected Outliers</h2>
-            {{ outlier_table|safe }}
-          </div>
+        <div class="card">
+            <div class="card-header">⚠️ Detected Outliers</div>
+            <div class="table-wrapper">
+                {{ outlier_table|safe }}
+            </div>
+        </div>
         {% endif %}
 
         {% if show_handling_options %}
-          <div class="bg-white p-6 rounded shadow">
-            <h2 class="text-lg font-bold mb-2">⚙ Handle Outliers</h2>
-            <form action="/handle_outliers" method="POST" class="mt-6 bg-gray-50 p-4 rounded border space-y-4">
-              <select name="outlier_action" class="w-full border p-2 rounded" required>
-                <option value="remove">Remove</option>
-                <option value="transform">Transform (IQR Capping)</option>
-              </select>
-              <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">Apply</button>
+        <div class="card">
+            <div class="card-header">⚙️ Handle Outliers</div>
+            <form action="/handle_outliers" method="POST">
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Action:</label>
+                <select name="outlier_action" required
+                    style="width: 100%; padding: 8px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <option value="remove">Remove Outliers</option>
+                    <option value="transform">Transform (IQR Capping)</option>
+                </select>
+
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Rows to
+                    Display:</label>
+                <select name="rows_display_handle"
+                    style="width: 100%; padding: 8px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <option value="10" selected>10 rows</option>
+                    <option value="25">25 rows</option>
+                    <option value="50">50 rows</option>
+                    <option value="100">100 rows</option>
+                    <option value="all">All rows</option>
+                </select>
+
+                <button type="submit" class="btn btn-danger">Apply</button>
             </form>
-          </div>
+        </div>
         {% endif %}
 
         {% if post_outlier_table %}
-          <div class="bg-white p-6 rounded shadow overflow-x-auto">
-            <h2 class="text-xl font-bold mb-2 text-green-700">✅ Final Dataset</h2>
-            {{ post_outlier_table|safe }}
-          </div>
+        <div class="card">
+            <div class="card-header">✅ Final Dataset</div>
+            <div class="table-wrapper">
+                {{ post_outlier_table|safe }}
+            </div>
+        </div>
         {% endif %}
 
-       
-        <div class="bg-white p-6 rounded shadow">
-          <h2 class="text-xl font-bold mb-4">🔍 Data Types</h2>
-
-          <form action="/show_dtypes" method="post" class="mt-4">
-            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
-              Show Current Data Types
-            </button>
-          </form>
-
-          {% if dtype_info %}
-          <div class="mt-4 p-4 border rounded bg-gray-50">
-            <h2 class="text-lg font-bold mb-4">Current Column Data Types</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {% for i in range(0, dtype_info|length, 5) %}
-              <div class="bg-white p-3 rounded shadow">
-                {% for j in range(i, i+5) %}
-                  {% if j < dtype_info|length %}
-                    {% set col_name, col_type = dtype_info[j].split(':', 1) %}
-                    <div class="py-1 border-b last:border-none">
-                      {{ col_name }}: <strong>{{ col_type.strip() }}</strong>
-                    </div>
-                  {% endif %}
-                {% endfor %}
-              </div>
-              {% endfor %}
-            </div>
-          </div>
-          {% endif %}
-
-          {% if dtype_info and not show_dtype_form and not dtype_logs %}
-            <form action="/ask_conversion" method="post" class="mt-4 space-y-2">
-              <p class="font-semibold">Do you want to convert <code>object</code> columns to <code>int</code>?</p>
-              <label><input type="radio" name="conversion_choice" value="yes" required> Yes</label>
-              <label class="ml-4"><input type="radio" name="conversion_choice" value="no" required> No</label>
-              <br>
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+        <!-- Single Chart Visualization -->
+        <div class="card">
+            <div class="card-header">📈 Single Chart Visualization</div>
+            <form id="single-chart-form">
+                <div class="grid">
+                    <select name="chart_type" id="chart_type" required>
+                        <option value="bar">Bar Chart</option>
+                        <option value="line">Line Chart</option>
+                        <option value="pie">Pie Chart</option>
+                    </select>
+                    <select name="x_col" id="x_col" required>
+                        <option>Loading...</option>
+                    </select>
+                    <select name="y_col" id="y_col" required>
+                        <option>Loading...</option>
+                    </select>
+                    <select name="color_col" id="color_col">
+                        <option value="blue">Blue</option>
+                        <option value="purple">Purple</option>
+                        <option value="green">Green</option>
+                        <option value="orange">Orange</option>
+                        <option value="red">Red</option>
+                        <option value="teal">Teal</option>
+                        <option value="yellow">Yellow</option>
+                        <option value="pink">Pink</option>
+                        <option value="indigo">Indigo</option>
+                        <option value="cyan">Cyan</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Generate Chart</button>
             </form>
-          {% endif %}
 
-          {% if show_dtype_form %}
-            <form action="/convert_dtypes" method="post" class="mt-4 space-y-2">
-              <h3 class="font-semibold mb-2">Select object columns to convert:</h3>
-              {% for col in dtype_columns %}
-                <label class="block">
-                  <input type="checkbox" name="convert_cols" value="{{ col }}"> {{ col }}
-                </label>
-              {% endfor %}
-              <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Convert</button>
-            </form>
-          {% endif %}
-
-          {% if dtype_logs %}
-            <div class="mt-4 bg-yellow-50 p-3 rounded">
-              <h2 class="text-lg font-bold mb-2">📝 Conversion Logs</h2>
-              <ul>
-                {% for log in dtype_logs %}<li>{{ log }}</li>{% endfor %}
-              </ul>
+            <div id="single-chart-wrapper" style="display: none;">
+                <button class="btn btn-success" onclick="downloadChart()" style="margin-bottom: 16px;">
+                    Download Chart as Image
+                </button>
+                <div class="chart-container">
+                    <canvas id="myChart"></canvas>
+                </div>
             </div>
-          {% endif %}
-
-          {% if updated_dtype_info %}
-            <div class="mt-4 p-4 border rounded bg-green-50">
-              <h2 class="text-lg font-bold mb-2">Updated Column Data Types</h2>
-              {{ updated_dtype_info|safe }}
-            </div>
-          {% endif %}
         </div>
 
-        
-        <div class="bg-white p-6 rounded shadow">
-          <h2 class="text-xl font-bold mb-4">📈 Visualize Data</h2>
-          
-          <form id="viz-form" class="mb-6 p-4 border rounded bg-gray-100">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-              <div>
-                <label class="font-semibold">Chart Type</label>
-                <select name="chart_type" id="chart_type" class="w-full p-2 border rounded">
-                  <option value="bar">Bar</option>
-                  <option value="line">Line</option>
-                  <option value="pie">Pie</option>
-                </select>
-              </div>
-              <div>
-                <label class="font-semibold">X-axis</label>
-                <select name="x_col" id="x_col" class="w-full p-2 border rounded">
-                  <option value="">Loading...</option>
-                </select>
-              </div>
-              <div>
-                <label class="font-semibold">Y-axis</label>
-                <select name="y_col" id="y_col" class="w-full p-2 border rounded">
-                  <option value="">Loading...</option>
-                </select>
-              </div>
-              <div id="color-select-wrapper">
-                <label class="font-semibold">Select Color</label>
-                <select id="color_col" name="color_col" class="w-full border rounded p-2">
-                  <option value="blue">Blue</option>
-                  <option value="red">Red</option>
-                  <option value="green">Green</option>
-                  <option value="orange">Orange</option>
-                  <option value="purple">Purple</option>
-                  <option value="yellow">Yellow</option>
-                  <option value="pink">Pink</option>
-                  <option value="cyan">Cyan</option>
-                </select>
-              </div>
+        <!-- Dashboard (Multiple Charts) -->
+        <div class="card">
+            <div class="card-header">📊 Dashboard - Multiple Charts</div>
+            <div style="margin-bottom: 16px;">
+                <button class="btn btn-primary" onclick="addChartConfig()">+ Add Chart</button>
+                <button class="btn btn-success" onclick="generateDashboard()">Generate All Charts</button>
+                <button class="btn btn-warning" onclick="clearDashboard()">Clear Dashboard</button>
+                <button class="btn btn-primary" onclick="saveDashboard()" id="save-dashboard-btn">💾 Save
+                    Dashboard</button>
             </div>
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Generate Chart</button>
-          </form>
 
-          
-          <div id="chart-container" class="mt-4">
-            <div class="ai-message text-gray-700 mb-2"></div>
-            <div class="bg-gray-50 p-4 rounded shadow">
-              <canvas id="myChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
+            <div id="chart-configs"></div>
 
-     
-      <div class="w-80 sidebar">
-        <div class="bg-white p-6 rounded shadow">
-          <h2 class="text-xl font-bold mb-4">🤖 AI Assistant</h2>
-          <p class="text-sm text-gray-600 mb-4">Ask me anything about your dataset!</p>
-          
-          <form method="POST" action="/query" class="space-y-3">
-            <textarea name="user_query" rows="4" required class="w-full p-3 border rounded resize-none" 
-                      placeholder="E.g., What columns are numeric?&#10;What's the best chart for this data?&#10;How should I handle missing values?"></textarea>
-            <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors">
-              Ask AI
-            </button>
-          </form>
-          
-          {% if ai_response %}
-            <div class="mt-4 bg-blue-50 p-4 rounded border">
-              <div class="flex items-center mb-2">
-                <span class="text-blue-600 text-lg">💡</span>
-                <strong class="ml-2 text-blue-800">AI Response:</strong>
-              </div>
-              <div class="text-blue-900 text-sm leading-relaxed">{{ ai_response }}</div>
+            <div id="dashboard"></div>
+
+            <!-- Share Link Display -->
+            <div id="share-link-container"
+                style="display: none; margin-top: 20px; padding: 16px; background: var(--bg-secondary); border-radius: 8px;">
+                <strong>Dashboard Saved!</strong>
+                <p style="margin: 8px 0;">Share this link:</p>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="share-link-input" readonly
+                        style="flex: 1; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+                    <button class="btn btn-success" onclick="copyShareLink()">Copy Link</button>
+                    <a href="/profile" class="btn btn-primary">View in Profile</a>
+                </div>
             </div>
-          {% endif %}
         </div>
-      </div>
+
+        <!-- AI Assistant Chat - Bot Widget -->
     </div>
-  </div>
 
-
-  <script src="{{ url_for('static', filename='visualization.js') }}"></script>
-</body>
-</html> -->
-
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dataset Analyzer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <style>
-    .highlight-outliers tr { background-color: #fca5a5; }
-    .highlight-outliers th { background-color: #ef4444; color: white; }
-    .cleaned-table tr { background-color: #d1fae5; }
-    .cleaned-table th { background-color: #10b981; color: white; }
-    #myChart { max-width: 800px; max-height: 400px; width: 100%; height: auto; }
-  </style>
-</head>
-<body class="bg-gray-100 text-gray-900">
-  <div class="max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-sm space-y-6">
-     
-    <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">📊 Dataset Analyzer with AI</h1>
-
-    <div class="space-y-8">
-      <div class="bg-white p-6 rounded shadow">
-        <h2 class="text-xl font-bold mb-4">📂 Upload → Preview → Null Handling</h2>
-        <form action="/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
-          <div>
-            <label class="block font-semibold">Upload CSV:</label>
-            <input type="file" name="file" accept=".csv" required class="mt-1 block w-full border p-2 rounded">
-          </div>
-          <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors">Upload</button>
-        </form>
-
-        {% if show_preview_button %}
-        <form action="/preview" method="POST" class="mt-4 inline-block">
-          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Preview</button>
-        </form>
-        {% endif %}
-
-        {% if preview_table %}
-        <div class="bg-white p-6 rounded shadow overflow-x-auto">
-          <h2 class="text-xl font-bold mb-2">👀 Preview Dataset</h2>
-          <div class="mb-3 text-gray-700">
-            <p><strong>Rows:</strong> {{ preview_rows }}</p>
-            <p><strong>Columns:</strong> {{ preview_cols }}</p>
-            <p><strong>Duplicate Values:</strong> {{ preview_duplicates }}</p>
-            <p><strong>Null Values:</strong> {{ preview_nulls }}</p>
-          </div>
-          {{ preview_table|safe }}
-        </div>
-      {% endif %}
-
-        {% if show_null_handling %}
-        <form action="/preprocess" method="POST" class="space-y-4 mt-6">
-          <div>
-            <label class="block mb-2 font-medium">Null Handling Strategy:</label>
-            <select name="fill_strategy" class="w-full p-2 border rounded" required>
-              <option value="drop">Drop</option>
-              <option value="ffill">Forward Fill</option>
-              <option value="bfill">Backward Fill</option>
-              <option value="mode">Fill with Mode</option>
-              <option value="mean">Fill with Mean</option>
-            </select>
-          </div>
-          <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors">Run Null Handling</button>
-        </form>
-        {% endif %}
-      </div>
-
-      {% if logs %}
-        <div class="bg-yellow-50 p-4 rounded border mt-4">
-          <h2 class="text-xl font-bold mb-2">📝 Preprocessing Log</h2>
-          <ul class="list-disc list-inside space-y-1 text-gray-800">
-            {% for log in logs %}
-              <li>{{ log }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-
-      
-
-      {% if table_data %}
-        <div class="bg-white p-6 rounded shadow overflow-x-auto">
-          <h2 class="text-xl font-bold mb-2">📊 Cleaned Dataset</h2>
-          {{ table_data|safe }}
-        </div>
-      {% endif %}
-
-
-      <div class="bg-white p-6 rounded shadow">
-        <h2 class="text-xl font-bold mb-4">🚩 Outlier Detection</h2>
-        <form action="/detect_outliers" method="POST" class="mt-8 bg-blue-50 p-4 rounded-lg border border-blue-200 space-y-4">
-          <select name="outlier_method" class="w-full border p-2 rounded" required>
-            <option value="zscore">Z-score</option>
-            <option value="iqr">IQR</option>
-          </select>
-          <button type="submit" class="bg-yellow-600 text-white px-4 py-2 rounded-md hover:bg-yellow-700 transition-colors">Detect Outliers</button>
-        </form>
-      </div>
-
-      {% if outlier_logs %}
-        <div class="mt-6 bg-yellow-100 p-4 border rounded">
-          <h2 class="text-lg font-bold mb-2">🚩 Outlier Detection Log</h2>
-          <ul class="list-disc list-inside space-y-1 text-gray-800">
-            {% for log in outlier_logs %} <li>{{ log }}</li>{% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-
-      {% if outlier_table %}
-        <div class="bg-white p-6 rounded shadow overflow-x-auto">
-          <h2 class="text-xl font-bold mb-2 text-red-600">📌 Detected Outliers</h2>
-          {{ outlier_table|safe }}
-        </div>
-      {% endif %}
-
-      {% if show_handling_options %}
-        <div class="bg-white p-6 rounded shadow">
-          <h2 class="text-lg font-bold mb-2">⚙ Handle Outliers</h2>
-          <form action="/handle_outliers" method="POST" class="mt-6 bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-4">
-            <select name="outlier_action" class="w-full border p-2 rounded" required>
-              <option value="remove">Remove</option>
-              <option value="transform">Transform (IQR Capping)</option>
-            </select>
-            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors">Apply</button>
-          </form>
-        </div>
-      {% endif %}
-
-      {% if post_outlier_table %}
-        <div class="bg-white p-6 rounded shadow overflow-x-auto">
-          <h2 class="text-xl font-bold mb-2 text-green-700">✅ Final Dataset</h2>
-          {{ post_outlier_table|safe }}
-        </div>
-      {% endif %}
-
-      
-      {% if show_download_button %}
-        <div class="mt-4">
-            <a href="{{ url_for('download_file') }}" 
-              class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors">
-              Download Processed Data
-            </a>
-        </div>
-      {% endif %}
-
-      <div class="bg-white p-6 rounded shadow">
-        <h2 class="text-xl font-bold mb-4">🔍 Data Types</h2>
-         <form action="/show_dtypes" method="post" class="mt-4">
-            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
-              Show Current Data Types
-            </button>
-          </form>
-
-          {% if dtype_info %}
-          <div class="mt-4 p-4 border rounded bg-gray-50">
-            <h2 class="text-lg font-bold mb-4">Current Column Data Types</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {% for i in range(0, dtype_info|length, 5) %}
-              <div class="bg-white p-3 rounded shadow">
-                {% for j in range(i, i+5) %}
-                  {% if j < dtype_info|length %}
-                    {% set col_name, col_type = dtype_info[j].split(':', 1) %}
-                    <div class="py-1 border-b last:border-none">
-                      {{ col_name }}: <strong>{{ col_type.strip() }}</strong>
-                    </div>
-                  {% endif %}
-                {% endfor %}
-              </div>
-              {% endfor %}
+    <!-- Floating Bot Widget -->
+    <div id="bot-widget">
+        <div id="bot-window">
+            <div class="bot-header">
+                <div>
+                    <div style="font-weight: 600;">Data Assistant</div>
+                    <div style="font-size: 12px; opacity: 0.9;">Ask about your data</div>
+                </div>
+                <button class="bot-close" onclick="toggleBot()">✕</button>
             </div>
-          </div>
-          {% endif %}
-
-          <!-- {% if dtype_info and not show_dtype_form and not dtype_logs %}
-            <form action="/ask_conversion" method="post" class="mt-4 space-y-2">
-              <p class="font-semibold">Do you want to convert <code>object</code> columns to <code>int</code>?</p>
-              <label><input type="radio" name="conversion_choice" value="yes" required> Yes</label>
-              <label class="ml-4"><input type="radio" name="conversion_choice" value="no" required> No</label>
-              <br>
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
-            </form>
-          {% endif %}
-
-          {% if show_dtype_form %}
-            <form action="/convert_dtypes" method="post" class="mt-4 space-y-2">
-              <h3 class="font-semibold mb-2">Select object columns to convert:</h3>
-              {% for col in dtype_columns %}
-                <label class="block">
-                  <input type="checkbox" name="convert_cols" value="{{ col }}"> {{ col }}
-                </label>
-              {% endfor %}
-              <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Convert</button>
-            </form>
-          {% endif %}
-
-          {% if dtype_logs %}
-            <div class="mt-4 bg-yellow-50 p-3 rounded">
-              <h2 class="text-lg font-bold mb-2">📝 Conversion Logs</h2>
-              <ul>
-                {% for log in dtype_logs %}<li>{{ log }}</li>{% endfor %}
-              </ul>
+            <div class="bot-messages" id="bot-messages"></div>
+            <div class="bot-input-area">
+                <input type="text" id="bot-input" class="bot-input" placeholder="Ask me anything..."
+                    onkeypress="if(event.key==='Enter') sendBotMessage()">
             </div>
-          {% endif %}
-
-          {% if updated_dtype_info %}
-            <div class="mt-4 p-4 border rounded bg-green-50">
-              <h2 class="text-lg font-bold mb-2">Updated Column Data Types</h2>
-              {{ updated_dtype_info|safe }}
-            </div>
-          {% endif %}
-      </div> -->
-
-      <div class="bg-white p-6 rounded shadow">
-        <h2 class="text-xl font-bold mb-4">📈 Visualize Data</h2>
-        <form id="viz-form" class="mb-6 p-4 border rounded-lg bg-gray-50">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-              <div>
-                <label class="font-semibold">Chart Type</label>
-                <select name="chart_type" id="chart_type" class="w-full p-2 border rounded">
-                  <option value="bar">Bar</option>
-                  <option value="line">Line</option>
-                  <option value="pie">Pie</option>
-                </select>
-              </div>
-              <div>
-                <label class="font-semibold">X-axis</label>
-                <select name="x_col" id="x_col" class="w-full p-2 border rounded">
-                  <option value="">Loading...</option>
-                </select>
-              </div>
-              <div>
-                <label class="font-semibold">Y-axis</label>
-                <select name="y_col" id="y_col" class="w-full p-2 border rounded">
-                  <option value="">Loading...</option>
-                </select>
-              </div>
-              <div id="color-select-wrapper">
-                <label class="font-semibold">Select Color</label>
-                <select id="color_col" name="color_col" class="w-full border rounded p-2">
-                  <option value="blue">Blue</option>
-                  <option value="red">Red</option>
-                  <option value="green">Green</option>
-                  <option value="orange">Orange</option>
-                  <option value="purple">Purple</option>
-                  <option value="yellow">Yellow</option>
-                  <option value="pink">Pink</option>
-                  <option value="cyan">Cyan</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">Generate Chart</button>
-          </form>
-
-          
-          <div id="chart-container" class="mt-4">
-            <div class="ai-message text-gray-700 mb-2"></div>
-            <div class="bg-gray-50 p-4 rounded shadow">
-              <canvas id="myChart"></canvas>
-            </div>
-            <div class="flex gap-3 mt-4">
-              <button id="download-single" class="bg-blue-600 text-white px-4 py-2 rounded">
-                Download Single Chart
-              </button>
-          </div>
         </div>
-      </div>
-
-      <!-- Dashboard Controls -->
-      <div class="bg-white p-6 rounded shadow">
-        <h2 class="text-xl font-bold mb-4">📊 Dashboard — Build multiple charts</h2>
-
-        <div class="flex gap-3 mb-3">
-          <button id="add-chart" class="bg-blue-600 text-white px-4 py-2 rounded">+ Add Chart</button>
-          <button id="generate-all" class="bg-green-600 text-white px-4 py-2 rounded">Generate All Charts</button>
-          <button id="clear-dashboard" class="bg-gray-300 text-black px-4 py-2 rounded">Clear</button>
-        </div>
-
-        <div id="chart-builder-list" class="space-y-3">
-          <!-- Chart config blocks will be appended here -->
-        </div>
-
-  <hr class="my-4">
-
-  <div id="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    <!-- generated charts will appear here as canvases -->
-  </div>
-</div>
-
-<button id="download-dashboard" class="bg-purple-600 text-white px-4 py-2 rounded">
-  Download Dashboard as PNG
-</button>
-
-
-      <!-- AI Assistant moved here -->
-      <div class="bg-white p-6 rounded shadow">
-        <h2 class="text-xl font-bold mb-4">🤖 AI Assistant</h2>
-        <p class="text-sm text-gray-600 mb-4">Ask me anything about your dataset!</p>
-        <form method="POST" action="/query" class="space-y-3">
-          <textarea name="user_query" rows="4" required class="w-full p-3 border rounded resize-none" 
-                    placeholder="E.g., What columns are numeric?&#10;What's the best chart for this data?&#10;How should I handle missing values?"></textarea>
-          <button type="submit" class="w-full bg-black text-white px-4 py-2 rounded-md hover:bg-gray-800 transition-colors">
-            Ask AI
-          </button>
-        </form>
-        {% if ai_response %}
-          <div class="mt-4 bg-blue-50 p-4 rounded border">
-            <div class="flex items-center mb-2">
-              <span class="text-blue-600 text-lg">💡</span>
-              <strong class="ml-2 text-blue-800">AI Response:</strong>
-            </div>
-            <div class="text-blue-900 text-sm leading-relaxed">{{ ai_response }}</div>
-          </div>
-        {% endif %}
-      </div>
+        <button id="bot-button" onclick="toggleBot()">💬</button>
     </div>
-  </div>
 
-  <script src="{{ url_for('static', filename='visualization.js') }}"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script>
-    function makeOption(value, label) {
-    const opt = document.createElement('option');
-    opt.value = value;
-    opt.textContent = label || value;
-    return opt;
-  }
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
 
-  // We'll request columns from your endpoint to populate selects
-  let availableX = [], availableY = [];
-  async function loadColumns(chartType='bar', builderSelects=null) {
-    try {
-      const resp = await fetch(`/get_columns_by_type?chart_type=${chartType}`);
-      const data = await resp.json();
-      if (data.success) {
-        availableX = data.x_cols || [];
-        availableY = data.y_cols || [];
-        if (builderSelects) populateSelects(builderSelects);
-      } else {
-        console.warn("Could not load columns:", data.error);
-      }
-    } catch (err) {
-      console.error("Error loading columns:", err);
-    }
-  }
-
-  function populateSelects(selectGroup) {
-    // selectGroup: {xSelect, ySelect}
-    const {xSelect, ySelect, colorSelect} = selectGroup;
-    xSelect.innerHTML = ''; ySelect.innerHTML = '';
-    availableX.forEach(c => xSelect.appendChild(makeOption(c)));
-    availableY.forEach(c => ySelect.appendChild(makeOption(c)));
-    // color select can reuse availableX (categorical) or be free text; we keep simple
-    if (colorSelect) {
-      colorSelect.innerHTML = '';
-      const colorOptions = ['blue','red','green','orange','purple','yellow','pink','cyan'];
-      colorOptions.forEach(c => colorSelect.appendChild(makeOption(c)));
-    }
-  }
-
-  // Create a chart-config UI block
-  function createChartBuilder() {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'p-3 border rounded bg-gray-50 chart-config';
-
-    const typeRow = document.createElement('div');
-    typeRow.className = 'flex gap-3 mb-2';
-
-    const chartType = document.createElement('select');
-    chartType.className = 'chart-type border px-2 py-1';
-    ['bar','line','pie'].forEach(t => chartType.appendChild(makeOption(t)));
-    const xSelect = document.createElement('select');
-    xSelect.className = 'x-col border px-2 py-1';
-    const ySelect = document.createElement('select');
-    ySelect.className = 'y-col border px-2 py-1';
-    const colorSelect = document.createElement('select');
-    colorSelect.className = 'color-col border px-2 py-1';
-
-    const removeBtn = document.createElement('button');
-    removeBtn.className = 'bg-red-500 text-white px-2 py-1 rounded';
-    removeBtn.textContent = 'Remove';
-    removeBtn.onclick = () => wrapper.remove();
-
-    typeRow.appendChild(chartType);
-    typeRow.appendChild(xSelect);
-    typeRow.appendChild(ySelect);
-    typeRow.appendChild(colorSelect);
-    typeRow.appendChild(removeBtn);
-
-    wrapper.appendChild(typeRow);
-
-    // populate options (async)
-    const selects = { xSelect, ySelect, colorSelect };
-    loadColumns(chartType.value, selects); // populate initially
-
-    // If chart type changes, some selects may change semantics — keep them loaded
-    chartType.addEventListener('change', () => loadColumns(chartType.value, selects));
-
-    return wrapper;
-  }
-
-  // Add chart builder block
-  document.getElementById('add-chart').addEventListener('click', () => {
-    const list = document.getElementById('chart-builder-list');
-    const block = createChartBuilder();
-    list.appendChild(block);
-  });
-
-  // Clear dashboard
-  document.getElementById('clear-dashboard').addEventListener('click', () => {
-    document.getElementById('dashboard').innerHTML = '';
-  });
-
-  // Generate all charts
-  document.getElementById('generate-all').addEventListener('click', async () => {
-    const builders = Array.from(document.querySelectorAll('.chart-config'));
-    if (builders.length === 0) {
-      alert('Add at least one chart configuration first.');
-      return;
-    }
-
-    const chartsPayload = builders.map(b => {
-      const chart_type = b.querySelector('.chart-type').value;
-      const x_col = b.querySelector('.x-col').value;
-      const y_col = b.querySelector('.y-col').value;
-      const color_col = b.querySelector('.color-col').value;
-      return { chart_type, x_col, y_col, color_col };
-    });
-
-    // call visualize_multiple
-    try {
-      const resp = await fetch('/visualize_multiple', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ charts: chartsPayload })
-      });
-      const data = await resp.json();
-      const dashboard = document.getElementById('dashboard');
-      dashboard.innerHTML = '';
-
-      if (!data.success) {
-        dashboard.innerHTML = `<div class="text-red-600">Error: ${data.error}</div>`;
-        return;
-      }
-
-      // render each chart result
-      data.charts.forEach((c, idx) => {
-        if (!c.success) {
-          const errEl = document.createElement('div');
-          errEl.className = 'text-red-600';
-          errEl.innerHTML = `<strong>Chart ${idx+1} error:</strong> ${c.error || 'Unknown error'}`;
-          dashboard.appendChild(errEl);
-          return;
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+            document.getElementById('theme-text').textContent = newTheme === 'dark' ? 'Dark' : 'Light';
         }
 
-        // Create card + canvas
-        const card = document.createElement('div');
-        card.className = 'p-3 bg-white border rounded shadow';
-
-        const title = document.createElement('h3');
-        title.className = 'font-semibold mb-2';
-        title.textContent = `Chart ${idx+1}`;
-        card.appendChild(title);
-
-        const canvas = document.createElement('canvas');
-        canvas.id = `chart-canvas-${idx}`;
-        canvas.style.maxWidth = '100%';
-        canvas.style.height = '300px';
-        card.appendChild(canvas);
-
-        dashboard.appendChild(card);
-
-        // Chart.js expects an object; c.config may be a JSON string (server returns json.dumps)
-        let configObj;
-        try {
-          configObj = (typeof c.config === 'string') ? JSON.parse(c.config) : c.config;
-        } catch (err) {
-          // If parsing fails, show error
-          const errEl = document.createElement('div');
-          errEl.className = 'text-red-600';
-          errEl.innerHTML = `<strong>Chart ${idx+1} parse error:</strong> ${err}`;
-          dashboard.appendChild(errEl);
-          return;
+        // Download Chart as Image
+        function downloadChart() {
+            const canvas = document.getElementById('myChart');
+            const url = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'chart.png';
+            link.href = url;
+            link.click();
         }
 
-        // Create Chart
-        try {
-          new Chart(document.getElementById(canvas.id).getContext('2d'), configObj);
-        } catch (err) {
-          const errEl = document.createElement('div');
-          errEl.className = 'text-red-600';
-          errEl.innerHTML = `<strong>Chart ${idx+1} render error:</strong> ${err}`;
-          dashboard.appendChild(errEl);
+        // Load Columns
+        async function loadColumns() {
+            const chartType = document.getElementById('chart_type').value;
+            try {
+                const response = await fetch(`/get_columns_by_type?chart_type=${chartType}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const xSelect = document.getElementById('x_col');
+                    const ySelect = document.getElementById('y_col');
+
+                    xSelect.innerHTML = '';
+                    ySelect.innerHTML = '';
+
+                    data.x_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        xSelect.appendChild(opt);
+                    });
+
+                    data.y_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        ySelect.appendChild(opt);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading columns:', error);
+            }
         }
-      });
 
-    } catch (err) {
-      console.error("visualize_multiple call failed:", err);
-      alert("Failed to generate charts. Check console for details.");
-    }
-  });
+        // Generate Single Chart
+        document.getElementById('single-chart-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
 
-  // Preload one builder by default on page load
-  window.addEventListener('load', () => {
-    document.getElementById('add-chart').click();
-  });
+            try {
+                const response = await fetch('/visualize', { method: 'POST', body: formData });
+                const data = await response.json();
 
-  async function downloadAsPng(elementId, filenamePrefix) {
-  const element = document.getElementById(elementId);
-  if (!element) {
-    alert(`No ${filenamePrefix.replace('_', ' ')} to download.`);
-    return;
-  }
+                if (data.success) {
+                    document.getElementById('single-chart-wrapper').style.display = 'block';
+                    const ctx = document.getElementById('myChart').getContext('2d');
 
-  try {
-    const canvas = await html2canvas(element, { backgroundColor: "#ffffff" }); // Ensures white background
-    const imageUrl = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.href = imageUrl;
-    link.download = `${filenamePrefix}_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.png`;
-    link.click();
-  } catch (err) {
-    alert(`Failed to capture ${filenamePrefix.replace('_', ' ')}.`);
-    console.error(err);
-  }
-}
+                    if (window.singleChart) window.singleChart.destroy();
 
-// Download Single Visualization
-document.getElementById('download-single').addEventListener('click', () => {
-  downloadAsPng('chart-container', 'single_chart'); // Uses your single chart container
-});
+                    const config = JSON.parse(data.chart_config);
+                    window.singleChart = new Chart(ctx, config);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to generate chart');
+            }
+        });
 
-// Download Dashboard Visualization
-document.getElementById('download-dashboard').addEventListener('click', () => {
-  downloadAsPng('dashboard', 'dashboard');
-});
-  </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        // Add Chart Config
+        function addChartConfig() {
+            const container = document.getElementById('chart-configs');
+            const id = Date.now();
+
+            const div = document.createElement('div');
+            div.className = 'chart-config-item';
+            div.id = `config-${id}`;
+            div.innerHTML = `
+                <div class="grid">
+                    <select class="chart-type" required>
+                        <option value="bar">Bar</option>
+                        <option value="line">Line</option>
+                        <option value="pie">Pie</option>
+                    </select>
+                    <select class="x-col" required></select>
+                    <select class="y-col" required></select>
+                    <select class="color-col">
+                        <option value="blue">Blue</option>
+                        <option value="purple">Purple</option>
+                        <option value="green">Green</option>
+                        <option value="orange">Orange</option>
+                        <option value="red">Red</option>
+                        <option value="teal">Teal</option>
+                        <option value="yellow">Yellow</option>
+                        <option value="pink">Pink</option>
+                        <option value="indigo">Indigo</option>
+                        <option value="cyan">Cyan</option>
+                    </select>
+                </div>
+                <button class="remove-chart-btn" onclick="removeConfig('${id}')">Remove</button>
+            `;
+            container.appendChild(div);
+
+            loadColumnsForConfig(div);
+        }
+
+        async function loadColumnsForConfig(div) {
+            try {
+                const response = await fetch('/get_columns_by_type?chart_type=bar');
+                const data = await response.json();
+
+                if (data.success) {
+                    const xSelect = div.querySelector('.x-col');
+                    const ySelect = div.querySelector('.y-col');
+
+                    data.x_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        xSelect.appendChild(opt.cloneNode(true));
+                    });
+
+                    data.y_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        ySelect.appendChild(opt);
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function removeConfig(id) {
+            document.getElementById(`config-${id}`).remove();
+        }
+
+        function clearDashboard() {
+            document.getElementById('dashboard').innerHTML = '';
+        }
+
+        async function generateDashboard() {
+            const configs = Array.from(document.querySelectorAll('.chart-config-item'));
+            if (configs.length === 0) {
+                alert('Please add at least one chart configuration');
+                return;
+            }
+
+            const charts = configs.map(config => ({
+                chart_type: config.querySelector('.chart-type').value,
+                x_col: config.querySelector('.x-col').value,
+                y_col: config.querySelector('.y-col').value,
+                color_col: config.querySelector('.color-col').value
+            }));
+
+            try {
+                const response = await fetch('/visualize_multiple', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ charts })
+                });
+                const data = await response.json();
+
+                const dashboard = document.getElementById('dashboard');
+                dashboard.innerHTML = '';
+
+                // Store chart configs globally for saving
+                window.generatedChartConfigs = [];
+
+                if (data.success) {
+                    data.charts.forEach((chart, idx) => {
+                        const box = document.createElement('div');
+                        box.className = 'chart-box';
+
+                        const title = document.createElement('h4');
+                        title.textContent = `Chart ${idx + 1}`;
+                        box.appendChild(title);
+
+                        const canvas = document.createElement('canvas');
+                        canvas.id = `dashboard-chart-${idx}`;
+                        box.appendChild(canvas);
+
+                        dashboard.appendChild(box);
+
+                        if (chart.success) {
+                            const config = JSON.parse(chart.config);
+                            new Chart(canvas.getContext('2d'), config);
+
+                            // Store the complete config for saving
+                            window.generatedChartConfigs.push({
+                                chart_id: idx + 1,
+                                type: charts[idx].chart_type,
+                                x_col: charts[idx].x_col,
+                                y_col: charts[idx].y_col,
+                                color: charts[idx].color_col,
+                                config: chart.config,  // Complete Chart.js config
+                                chart_name: `${charts[idx].chart_type} Chart`
+                            });
+                        }
+                    });
+                }
+            } catch (error) {
+                alert('Failed to generate dashboard');
+            }
+
+            // Show save button if charts were generated
+            const dashboard = document.getElementById('dashboard');
+            if (dashboard.children.length > 0) {
+                document.getElementById('save-dashboard-btn').style.display = 'inline-block';
+            }
+        }
+
+        function clearDashboard() {
+            document.getElementById('chart-configs').innerHTML = '';
+            document.getElementById('dashboard').innerHTML = '';
+            document.getElementById('save-dashboard-btn').style.display = 'none';
+            document.getElementById('share-link-container').style.display = 'none';
+            window.generatedChartConfigs = [];
+        }
+
+        async function saveDashboard() {
+            const dashboardName = prompt('Enter a name for this dashboard:');
+            if (!dashboardName) return;
+
+            // Use the stored chart configs
+            const charts = window.generatedChartConfigs || [];
+
+            if (charts.length === 0) {
+                alert('No charts to save! Generate some charts first.');
+                return;
+            }
+
+            if (charts.length > 4) {
+                alert('Maximum 4 charts allowed per dashboard');
+                return;
+            }
+
+            try {
+                const response = await fetch('/save_dashboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dashboard_name: dashboardName,
+                        charts: charts
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Show share link
+                    document.getElementById('share-link-input').value = data.share_url;
+                    document.getElementById('share-link-container').style.display = 'block';
+                    alert('Dashboard saved successfully!');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to save dashboard: ' + error);
+            }
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('share-link-input');
+            input.select();
+            document.execCommand('copy');
+
+            event.target.textContent = 'Copied!';
+            setTimeout(() => event.target.textContent = 'Copy Link', 2000);
+        }
+
+        // Load columns on page load
+        document.addEventListener('DOMContentLoaded', loadColumns);
+        document.getElementById('chart_type').addEventListener('change', loadColumns);
+
+        // Bot Widget Functions
+        let conversationHistory = [];
+
+        function toggleBot() {
+            const botWindow = document.getElementById('bot-window');
+            botWindow.classList.toggle('active');
+        }
+
+        function addBotMessage(content, isUser, isTyping = false) {
+            const botMessages = document.getElementById('bot-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `bot-message ${isUser ? 'user' : 'ai'}`;
+
+            if (isTyping) {
+                msgDiv.id = 'typing-indicator';
+            }
+
+            msgDiv.innerHTML = `
+                ${!isUser ? '<div class="bot-avatar ai">🤖</div>' : ''}
+                <div class="bot-content">${content}</div>
+                ${isUser ? '<div class="bot-avatar user">👤</div>' : ''}
+            `;
+
+            botMessages.appendChild(msgDiv);
+            botMessages.scrollTop = botMessages.scrollHeight;
+
+            return msgDiv;
+        }
+
+        function showTyping() {
+            return addBotMessage('Typing...', false, true);
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        async function sendBotMessage() {
+            const input = document.getElementById('bot-input');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            addBotMessage(message, true);
+            input.value = '';
+
+            conversationHistory.push({ role: 'user', message: message });
+            showTyping();
+
+            try {
+                const formData = new FormData();
+                formData.append('user_query', message);
+                formData.append('format', 'json');
+                formData.append('history', JSON.stringify(conversationHistory.slice(-4)));
+
+                const response = await fetch('/query', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                removeTyping();
+
+                if (data.success) {
+                    addBotMessage(data.message, false);
+                    conversationHistory.push({ role: 'assistant', message: data.message });
+
+                    if (conversationHistory.length > 12) {
+                        conversationHistory = conversationHistory.slice(-12);
+                    }
+                } else {
+                    addBotMessage(data.message || 'No response received.', false);
+                }
+            } catch (error) {
+                removeTyping();
+                addBotMessage('Error: Failed to get response', false);
+            }
+        }
+    </script>
 </body>
+
 </html>

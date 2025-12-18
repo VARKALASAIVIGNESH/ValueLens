@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ dashboard.dashboard_name }} - ValueLens</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7fa;
+            color: #2c3e50;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1f5156, #2d7a82);
+            color: white;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(31, 81, 86, 0.2);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .logo-section img {
+            height: 60px;
+        }
+
+        .brand-text {
+            text-align: left;
+        }
+
+        .brand-name {
+            font-size: 30px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .brand-tagline {
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: lowercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .info-banner {
+            background: white;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-banner p {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .info-banner strong {
+            color: #1f5156;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e8ed;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #2c3e50;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .watermark {
+            text-align: center;
+            margin-top: 60px;
+            padding: 32px 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .watermark-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .watermark-logo img {
+            height: 45px;
+        }
+
+        .watermark-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .watermark-tagline {
+            font-size: 9px;
+            color: #95a5a6;
+            text-transform: lowercase;
+            letter-spacing: 0.5px;
+            opacity: 0.6;
+        }
+
+        .watermark p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .watermark a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .watermark a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo-section {
+                flex-direction: column;
+            }
+
+            .brand-text {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo-section">
+            <img src="/static/images/valuelens_logo.png" alt="ValueLens" />
+            <div class="brand-text">
+                <div class="brand-name">ValueLens</div>
+                <div class="brand-tagline">POWERED BY AIMIKO</div>
+            </div>
+        </div>
+        <h1>{{ dashboard.dashboard_name }}</h1>
+        <p>Shared Dashboard - Created {{ dashboard.created_at.strftime('%B %d, %Y') }}</p>
+    </div>
+
+    <div class="container">
+        <div class="info-banner">
+            <p><strong>Shared Dashboard</strong></p>
+            <p>This dashboard contains {{ dashboard.charts|length }} interactive chart{{ 's' if dashboard.charts|length
+                > 1 else '' }}</p>
+            <p>Created by: {{ dashboard.user_id }} on {{ dashboard.created_at.strftime('%B %d, %Y') }}</p>
+        </div>
+
+        <div class="dashboard-grid" id="dashboard-grid">
+            <!-- Charts will be rendered here -->
+        </div>
+
+        <div class="watermark">
+            <div class="watermark-logo">
+                <img src="/static/images/valuelens_logo.png" alt="ValueLens" />
+                <div>
+                    <div class="watermark-text">ValueLens</div>
+                    <div class="watermark-tagline">POWERED BY AIMIKO</div>
+                </div>
+            </div>
+            <p>Powered by ValueLens - Professional Data Analytics Platform</p>
+            <p><a href="/">Create your own dashboards</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard data from backend
+        const dashboardCharts = {{ dashboard.charts | tojson | safe }};
+
+        function loadDashboard() {
+            const grid = document.getElementById('dashboard-grid');
+
+            if (!dashboardCharts || dashboardCharts.length === 0) {
+                grid.innerHTML = '<div class="chart-card"><p style="text-align: center; color: #7f8c8d;">No charts available</p></div>';
+                return;
+            }
+
+            dashboardCharts.forEach((chartConfig, index) => {
+                // Create chart card
+                const card = document.createElement('div');
+                card.className = 'chart-card';
+
+                const title = document.createElement('div');
+                title.className = 'chart-title';
+                title.textContent = chartConfig.chart_name || `Chart ${index + 1}`;
+                card.appendChild(title);
+
+                const container = document.createElement('div');
+                container.className = 'chart-container';
+
+                const canvas = document.createElement('canvas');
+                canvas.id = `chart-${index}`;
+                container.appendChild(canvas);
+                card.appendChild(container);
+
+                grid.appendChild(card);
+
+                // Render chart directly from stored config
+                try {
+                    if (chartConfig.config) {
+                        const config = typeof chartConfig.config === 'string'
+                            ? JSON.parse(chartConfig.config)
+                            : chartConfig.config;
+                        new Chart(canvas.getContext('2d'), config);
+                    }
+                } catch (error) {
+                    console.error('Error rendering chart:', error, chartConfig);
+                    container.innerHTML = '<p style="text-align: center; color: #e74c3c; padding: 20px;">Error loading chart</p>';
+                }
+            });
+        }
+
+        // Load dashboard on page load
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+
+</html>

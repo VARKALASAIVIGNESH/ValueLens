@@ -5,7 +5,7 @@ import base64
 import numpy as np
 from scipy.stats import zscore
 
-def clean_and_map(df, filename='data.csv', fill_strategy='drop'):
+def clean_and_map(df, filename='data.csv', fill_strategy='drop', user_dir=''):
     logs = []
     imputed_cells = []
 
@@ -64,8 +64,10 @@ def clean_and_map(df, filename='data.csv', fill_strategy='drop'):
         logs.append("✅ No missing values to process.")
     
 
-    # Save cleaned file
-    save_path = os.path.join('processed', f"cleaned_{filename}")
+    # Save cleaned file to user-specific directory
+    processed_dir = os.path.join(user_dir, 'processed') if user_dir else 'processed'
+    os.makedirs(processed_dir, exist_ok=True)
+    save_path = os.path.join(processed_dir, f"cleaned_{filename}")
     cleaned_df.to_csv(save_path, index=False)
     logs.append(f"💾 Cleaned file saved to: {save_path}")
 

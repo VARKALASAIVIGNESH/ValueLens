@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dataset Analyzer - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --accent-primary: #0d6efd;
+            --accent-secondary: #6610f2;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #151518;
+            --bg-card: #1c1c1f;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --border-color: #27272a;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .user-badge {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .user-badge strong {
+            color: var(--text-primary);
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px 32px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Form Elements */
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 12px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--accent-primary);
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .imputed-cell {
+            background: rgba(220, 53, 69, 0.2);
+            font-weight: 600;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        /* Messages */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid #28a745;
+            color: #28a745;
+        }
+
+        /* Single Chart Section */
+        .chart-container {
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        #myChart {
+            max-height: 400px;
+        }
+
+        /* Dashboard Section */
+        #dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .chart-box h4 {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .chart-box canvas {
+            max-height: 300px;
+        }
+
+        /* AI Chat */
+        .chat-container {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .chat-message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .message-user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .avatar-user {
+            background: var(--accent-primary);
+        }
+
+        .avatar-ai {
+            background: var(--accent-secondary);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message-user .message-content {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .message-ai .message-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .chat-input-area {
+            border-top: 1px solid var(--border-color);
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input-area textarea {
+            flex: 1;
+            resize: none;
+            margin: 0;
+        }
+
+        .chat-input-area button {
+            align-self: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            #dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Logs */
+        .logs {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 14px;
+            margin: 16px 0;
+        }
+
+        .logs ul {
+            list-style: none;
+            padding-left: 16px;
+        }
+
+        .logs li {
+            padding: 4px 0;
+            color: var(--text-primary);
+        }
+
+        .logs li::before {
+            content: "▸ ";
+            color: var(--accent-primary);
+        }
+
+        /* Chart Config Builder */
+        .chart-config-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .chart-config-item .grid {
+            margin-bottom: 8px;
+        }
+
+        .remove-chart-btn {
+            background: #dc3545;
+            color: white;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">📊 Dataset Analyzer</div>
+        <div class="header-actions">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">🌙</span> <span id="theme-text">Dark</span>
+            </button>
+            <div class="user-badge">
+                <strong>{{ username }}</strong>
+            </div>
+            <a href="/logout"><button class="logout-btn">Logout</button></a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Alerts -->
+        {% if error %}
+        <div class="alert alert-error">❌ {{ error }}</div>
+        {% endif %}
+
+        {% if success %}
+        <div class="alert alert-success">✅ {{ success }}</div>
+        {% endif %}
+
+        <!-- Upload Section -->
+        <div class="card">
+            <div class="card-header">📁 Upload Dataset</div>
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" accept=".csv" required>
+                <button type="submit" class="btn btn-primary">Upload & Preview</button>
+            </form>
+        </div>
+
+        <!-- Preview Section -->
+        {% if preview_table %}
+        <div class="card">
+            <div class="card-header">📋 Dataset Preview</div>
+
+            {% if preview_data %}
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.rows }}</span>
+                    <span class="stat-label">Total Rows</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.cols }}</span>
+                    <span class="stat-label">Columns</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.duplicates }}</span>
+                    <span class="stat-label">Duplicates</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">{{ preview_data.nulls }}</span>
+                    <span class="stat-label">Null Values</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="table-wrapper">
+                {{ preview_table|safe }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Preprocessing -->
+        {% if show_null_handling %}
+        <div class="card">
+            <div class="card-header">🔧 Data Preprocessing</div>
+            <form action="/preprocess" method="POST">
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Null Handling
+                    Strategy:</label>
+                <select name="fill_strategy" required>
+                    <option value="drop">Drop Rows with Nulls</option>
+                    <option value="ffill">Forward Fill</option>
+                    <option value="bfill">Backward Fill</option>
+                    <option value="mean" selected>Fill with Mean</option>
+                    <option value="mode">Fill with Mode</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Process Data</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Logs -->
+        {% if logs %}
+        <div class="logs">
+            <strong>📄 Processing Log:</strong>
+            <ul>
+                {% for log in logs %}
+                <li>{{ log }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Processed Data -->
+        {% if table_data %}
+        <div class="card">
+            <div class="card-header">✅ Processed Dataset</div>
+            <div class="table-wrapper">
+                {{ table_data|safe }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Outlier Detection -->
+        {% if show_outlier_section or outlier_logs %}
+        <div class="card">
+            <div class="card-header">📊 Outlier Detection</div>
+            <form action="/detect_outliers" method="POST">
+                <select name="outlier_method" required>
+                    <option value="zscore">Z-Score Method</option>
+                    <option value="iqr">IQR Method</option>
+                </select>
+                <button type="submit" class="btn btn-warning">Detect Outliers</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if outlier_logs %}
+        <div class="logs">
+            <strong>🚨 Outlier Detection:</strong>
+            <ul>
+                {% for log in outlier_logs %}
+                <li>{{ log }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if outlier_table %}
+        <div class="card">
+            <div class="card-header">⚠️ Detected Outliers</div>
+            <div class="table-wrapper">
+                {{ outlier_table|safe }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if show_handling_options %}
+        <div class="card">
+            <div class="card-header">⚙️ Handle Outliers</div>
+            <form action="/handle_outliers" method="POST">
+                <select name="outlier_action" required>
+                    <option value="remove">Remove Outliers</option>
+                    <option value="transform">Transform (IQR Capping)</option>
+                </select>
+                <button type="submit" class="btn btn-danger">Apply</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if post_outlier_table %}
+        <div class="card">
+            <div class="card-header">✅ Final Dataset</div>
+            <div class="table-wrapper">
+                {{ post_outlier_table|safe }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Single Chart Visualization -->
+        <div class="card">
+            <div class="card-header">📈 Single Chart Visualization</div>
+            <form id="single-chart-form">
+                <div class="grid">
+                    <select name="chart_type" id="chart_type" required>
+                        <option value="bar">Bar Chart</option>
+                        <option value="line">Line Chart</option>
+                        <option value="pie">Pie Chart</option>
+                    </select>
+                    <select name="x_col" id="x_col" required>
+                        <option>Loading...</option>
+                    </select>
+                    <select name="y_col" id="y_col" required>
+                        <option>Loading...</option>
+                    </select>
+                    <select name="color_col" id="color_col">
+                        <option value="blue">Blue</option>
+                        <option value="purple">Purple</option>
+                        <option value="green">Green</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Generate Chart</button>
+            </form>
+
+            <div id="single-chart-wrapper" style="display: none;">
+                <div class="chart-container">
+                    <canvas id="myChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard (Multiple Charts) -->
+        <div class="card">
+            <div class="card-header">📊 Dashboard - Multiple Charts</div>
+            <div style="margin-bottom: 16px;">
+                <button class="btn btn-primary" onclick="addChartConfig()">+ Add Chart</button>
+                <button class="btn btn-success" onclick="generateDashboard()">Generate All Charts</button>
+                <button class="btn btn-warning" onclick="clearDashboard()">Clear Dashboard</button>
+            </div>
+
+            <div id="chart-configs"></div>
+
+            <div id="dashboard"></div>
+        </div>
+
+        <!-- AI Assistant Chat -->
+        <div class="card">
+            <div class="card-header">🤖 AI Assistant</div>
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Chat messages will appear here -->
+                </div>
+                <div class="chat-input-area">
+                    <textarea id="chat-input" rows="2" placeholder="Ask me anything about your dataset..."></textarea>
+                    <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+            document.getElementById('theme-text').textContent = newTheme === 'dark' ? 'Dark' : 'Light';
+        }
+
+        // Load Columns
+        async function loadColumns() {
+            const chartType = document.getElementById('chart_type').value;
+            try {
+                const response = await fetch(`/get_columns_by_type?chart_type=${chartType}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const xSelect = document.getElementById('x_col');
+                    const ySelect = document.getElementById('y_col');
+
+                    xSelect.innerHTML = '';
+                    ySelect.innerHTML = '';
+
+                    data.x_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        xSelect.appendChild(opt);
+                    });
+
+                    data.y_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        ySelect.appendChild(opt);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading columns:', error);
+            }
+        }
+
+        // Generate Single Chart
+        document.getElementById('single-chart-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            try {
+                const response = await fetch('/visualize', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('single-chart-wrapper').style.display = 'block';
+                    const ctx = document.getElementById('myChart').getContext('2d');
+
+                    if (window.singleChart) window.singleChart.destroy();
+
+                    const config = JSON.parse(data.chart_config);
+                    window.singleChart = new Chart(ctx, config);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to generate chart');
+            }
+        });
+
+        // Add Chart Config
+        function addChartConfig() {
+            const container = document.getElementById('chart-configs');
+            const id = Date.now();
+
+            const div = document.createElement('div');
+            div.className = 'chart-config-item';
+            div.id = `config-${id}`;
+            div.innerHTML = `
+                <div class="grid">
+                    <select class="chart-type" required>
+                        <option value="bar">Bar</option>
+                        <option value="line">Line</option>
+                        <option value="pie">Pie</option>
+                    </select>
+                    <select class="x-col" required></select>
+                    <select class="y-col" required></select>
+                    <select class="color-col">
+                        <option value="blue">Blue</option>
+                        <option value="purple">Purple</option>
+                        <option value="green">Green</option>
+                    </select>
+                </div>
+                <button class="remove-chart-btn" onclick="removeConfig('${id}')">Remove</button>
+            `;
+            container.appendChild(div);
+
+            loadColumnsForConfig(div);
+        }
+
+        async function loadColumnsForConfig(div) {
+            try {
+                const response = await fetch('/get_columns_by_type?chart_type=bar');
+                const data = await response.json();
+
+                if (data.success) {
+                    const xSelect = div.querySelector('.x-col');
+                    const ySelect = div.querySelector('.y-col');
+
+                    data.x_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        xSelect.appendChild(opt.cloneNode(true));
+                    });
+
+                    data.y_cols.forEach(col => {
+                        const opt = document.createElement('option');
+                        opt.value = col;
+                        opt.textContent = col;
+                        ySelect.appendChild(opt);
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function removeConfig(id) {
+            document.getElementById(`config-${id}`).remove();
+        }
+
+        function clearDashboard() {
+            document.getElementById('dashboard').innerHTML = '';
+        }
+
+        async function generateDashboard() {
+            const configs = Array.from(document.querySelectorAll('.chart-config-item'));
+            if (configs.length === 0) {
+                alert('Please add at least one chart configuration');
+                return;
+            }
+
+            const charts = configs.map(config => ({
+                chart_type: config.querySelector('.chart-type').value,
+                x_col: config.querySelector('.x-col').value,
+                y_col: config.querySelector('.y-col').value,
+                color_col: config.querySelector('.color-col').value
+            }));
+
+            try {
+                const response = await fetch('/visualize_multiple', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ charts })
+                });
+                const data = await response.json();
+
+                const dashboard = document.getElementById('dashboard');
+                dashboard.innerHTML = '';
+
+                if (data.success) {
+                    data.charts.forEach((chart, idx) => {
+                        const box = document.createElement('div');
+                        box.className = 'chart-box';
+
+                        const title = document.createElement('h4');
+                        title.textContent = `Chart ${idx + 1}`;
+                        box.appendChild(title);
+
+                        const canvas = document.createElement('canvas');
+                        canvas.id = `dashboard-chart-${idx}`;
+                        box.appendChild(canvas);
+
+                        dashboard.appendChild(box);
+
+                        if (chart.success) {
+                            const config = JSON.parse(chart.config);
+                            new Chart(canvas.getContext('2d'), config);
+                        }
+                    });
+                }
+            } catch (error) {
+                alert('Failed to generate dashboard');
+            }
+        }
+
+        // AI Chat
+        // Conversation history for context
+        let conversationHistory = [];
+
+        function addChatMessage(content, isUser, isTyping = false) {
+            const chatMessages = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${isUser ? 'message-user' : 'message-ai'}`;
+
+            if (isTyping) {
+                msgDiv.id = 'typing-indicator';
+            }
+
+            msgDiv.innerHTML = `
+                ${!isUser ? '<div class="message-avatar avatar-ai">🤖</div>' : ''}
+                <div class="message-content">${content}</div>
+                ${isUser ? '<div class="message-avatar avatar-user">👤</div>' : ''}
+            `;
+
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            return msgDiv;
+        }
+
+        function showTypingIndicator() {
+            return addChatMessage('✍️ Analyst is typing...', false, true);
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            addChatMessage(message, true);
+            input.value = '';
+
+            // Add to history
+            conversationHistory.push({ role: 'user', message: message });
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            try {
+                const formData = new FormData();
+                formData.append('user_query', message);
+                formData.append('format', 'json');
+
+                // Send conversation history for context
+                formData.append('history', JSON.stringify(conversationHistory.slice(-4)));
+
+                const response = await fetch('/query', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                // Remove typing indicator
+                removeTypingIndicator();
+
+                if (data.success) {
+                    addChatMessage(data.message, false);
+                    conversationHistory.push({ role: 'assistant', message: data.message });
+
+                    // Keep history manageable (last 6 exchanges)
+                    if (conversationHistory.length > 12) {
+                        conversationHistory = conversationHistory.slice(-12);
+                    }
+                } else {
+                    addChatMessage(data.message || 'No response received.', false);
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                addChatMessage('Error: Failed to get AI response - ' + error, false);
+            }
+        }
+
+        // Enter to send
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Load columns on page load
+        document.addEventListener('DOMContentLoaded', loadColumns);
+        document.getElementById('chart_type').addEventListener('change', loadColumns);
+    </script>
+</body>
+
+</html>
