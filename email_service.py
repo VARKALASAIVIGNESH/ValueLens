@@ -41,7 +41,7 @@ def send_otp_email(to_email, otp_code, username):
               <div style="background: linear-gradient(135deg, #1f5156 0%, #2d7a82 100%); padding: 50px 30px; text-align: center;">
                 <!-- Logo Image - Replace with hosted URL -->
                 <div style="margin-bottom: 20px;">
-                  <img src="https://i.imgur.com/YOUR-VL-LOGO.png" alt="ValueLens" style="height: 70px; display: inline-block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                  <img src="https://raw.githubusercontent.com/VARKALASAIVIGNESH/ValueLens/main/static/images/valuelens_logo.png" alt="ValueLens" style="height: 70px; display: inline-block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
                   <!-- Fallback if image doesn't load -->
                   <div style="display: none; background: white; padding: 12px 24px; border-radius: 8px; display: inline-block;">
                     <span style="color: #1f5156; font-size: 42px; font-weight: 700; letter-spacing: -1px;">VL</span>

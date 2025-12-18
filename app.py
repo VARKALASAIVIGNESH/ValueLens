@@ -525,6 +525,30 @@ def ai_query():
     username = session.get('user')
     processed_path = session.get('processed_path')
     
+    # Initialize message counter if not exists
+    if 'ai_message_count' not in session:
+        session['ai_message_count'] = 0
+    
+    # Check if user exceeded 5 messages limit
+    if session['ai_message_count'] >= 5:
+        limit_msg = """⚠️ **Message Limit Reached**
+
+You've reached the limit of 5 AI questions per session.
+
+💡 **To continue:**
+- Refresh the page to reset
+- Upload a new dataset
+- Restart your analysis
+
+This limit helps manage server resources. Thank you for understanding!"""
+        
+        if request.is_json or request.form.get('format') == 'json':
+            return jsonify({"success": False, "message": limit_msg, "limit_reached": True})
+        return render_template("index.html", username=username, ai_response=limit_msg)
+    
+    # Increment message counter
+    session['ai_message_count'] += 1
+    
     if not processed_path:
         if request.is_json or request.form.get('format') == 'json':
             return jsonify({"success": False, "message": "Please upload and process a dataset first."})
