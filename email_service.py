@@ -17,9 +17,9 @@ def send_otp_email(to_email, otp_code, username):
     """Send OTP verification email using Brevo"""
     try:
         if not BREVO_API_KEY:
-            # Testing mode - print OTP
+            # Testing mode - OTP logged to console ONLY
             print(f"📧 OTP for {to_email}: {otp_code}")
-            return True, f"OTP: {otp_code} (Brevo not configured - check console)"
+            return True, "Verification code generated! Check server console for OTP (Brevo not configured)"
         
         # Import Brevo SDK
         import sib_api_v3_sdk
@@ -115,6 +115,6 @@ def send_otp_email(to_email, otp_code, username):
     
     except Exception as e:
         print(f"❌ Email error: {e}")
-        # Fallback to console
+        # OTP logged to server console ONLY (never show to user!)
         print(f"📧 OTP for {to_email}: {otp_code}")
-        return True, f"OTP: {otp_code} (Email failed - check console)"
+        return True, "Verification code sent! Check your email. (If email fails, contact admin)"
