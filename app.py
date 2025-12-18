@@ -896,5 +896,38 @@ def share_dashboard(share_token):
     return render_template('share_view.html', dashboard=dashboard)
 
 
+# Download Routes
+@app.route('/download_csv')
+@login_required
+def download_csv():
+    """Download processed data as CSV"""
+    processed_path = session.get('processed_path')
+    
+    if not processed_path or not os.path.exists(processed_path):
+        return "No processed file available", 404
+    
+    return send_file(processed_path, as_attachment=True, download_name='processed_data.csv')
+
+
+@app.route('/download_excel')
+@login_required
+def download_excel():
+    """Download processed data as Excel"""
+    processed_path = session.get('processed_path')
+    
+    if not processed_path or not os.path.exists(processed_path):
+        return "No processed file available", 404
+    
+    try:
+        # Read CSV and convert to Excel
+        df = pd.read_csv(processed_path)
+        excel_path = processed_path.replace('.csv', '.xlsx')
+        df.to_excel(excel_path, index=False, engine='openpyxl')
+        
+        return send_file(excel_path, as_attachment=True, download_name='processed_data.xlsx')
+    except Exception as e:
+        return f"Error creating Excel file: {str(e)}", 500
+
+
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

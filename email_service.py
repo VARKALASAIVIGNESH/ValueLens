@@ -37,18 +37,11 @@ def send_otp_email(to_email, otp_code, username):
           <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafb; margin: 0; padding: 0;">
             <div style="max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(31,81,86,0.1);">
               
-              <!-- Header with ValueLens Logo -->
+              <!-- Header with Logo and Branding -->
               <div style="background: linear-gradient(135deg, #1f5156 0%, #2d7a82 100%); padding: 50px 30px; text-align: center;">
-                <!-- Logo Image - Replace with hosted URL -->
-                <div style="margin-bottom: 20px;">
-                  <img src="https://raw.githubusercontent.com/VARKALASAIVIGNESH/ValueLens/main/static/images/valuelens_logo.png" alt="ValueLens" style="height: 70px; display: inline-block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-                  <!-- Fallback if image doesn't load -->
-                  <div style="display: none; background: white; padding: 12px 24px; border-radius: 8px; display: inline-block;">
-                    <span style="color: #1f5156; font-size: 42px; font-weight: 700; letter-spacing: -1px;">VL</span>
-                  </div>
-                </div>
+                <img src="https://raw.githubusercontent.com/VARKALASAIVIGNESH/ValueLens/main/static/images/valuelens_logo.png" alt="ValueLens" style="height: 70px; margin-bottom: 16px;" />
                 <h2 style="color: #ffffff; margin: 0 0 8px 0; font-size: 28px; font-weight: 700;">ValueLens</h2>
-                <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 500;">Powered by Aimiko</p>
+                <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 500;">Aimiko Presents</p>
               </div>
               
               <!-- Content -->

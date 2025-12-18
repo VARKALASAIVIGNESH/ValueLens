@@ -15,30 +15,30 @@ def clean_and_map(df, filename='data.csv', fill_strategy='drop', user_dir=''):
     final_rows = df.shape[0]
     removed = initial_rows - final_rows
     if removed >= 0:
-        logs.append(f"✅ Removed {removed} duplicate rows.")
+        logs.append(f"Removed {removed} duplicate rows.")
 
     # Check and Handle Nulls
     null_counts = df.isnull().sum()
     total_nulls = null_counts.sum()
-    logs.append(f"🧪 Found {total_nulls} missing values.")
+    logs.append(f"Found {total_nulls} missing values.")
 
     cleaned_df = df.copy()
 
     if total_nulls > 0:
         if fill_strategy == 'drop':
             cleaned_df.dropna(inplace=True)
-            logs.append("🗑 Dropped rows containing missing values.")
+            logs.append("Dropped rows containing missing values.")
 
         elif fill_strategy == 'ffill':
             null_locs = cleaned_df.isnull()
             cleaned_df.ffill(inplace=True)
-            logs.append("📄 Forward filled missing values.")
+            logs.append("Forward filled missing values.")
             imputed_cells = [(i, col) for col in cleaned_df.columns for i in cleaned_df.index if null_locs.at[i, col]]
 
         elif fill_strategy == 'bfill':
             null_locs = cleaned_df.isnull()
             cleaned_df.bfill(inplace=True)
-            logs.append("📄 Backward filled missing values.")
+            logs.append("Backward filled missing values.")
             imputed_cells = [(i, col) for col in cleaned_df.columns for i in cleaned_df.index if null_locs.at[i, col]]
 
         elif fill_strategy in ['mean', 'mode']:
@@ -56,12 +56,12 @@ def clean_and_map(df, filename='data.csv', fill_strategy='drop', user_dir=''):
 
                     cleaned_df.loc[null_mask, col] = value
                     imputed_cells.extend([(idx, col) for idx in indices])
-            logs.append(f"🧩 Filled missing values using {fill_strategy} strategy.")
+            logs.append(f"Filled missing values using {fill_strategy} strategy.")
 
         else:
-            logs.append(f"⚠ Unknown fill strategy '{fill_strategy}' — no changes made.")
+            logs.append(f"Unknown fill strategy '{fill_strategy}' - no changes made.")
     else:
-        logs.append("✅ No missing values to process.")
+        logs.append("No missing values to process.")
     
 
     # Save cleaned file to user-specific directory
@@ -69,7 +69,7 @@ def clean_and_map(df, filename='data.csv', fill_strategy='drop', user_dir=''):
     os.makedirs(processed_dir, exist_ok=True)
     save_path = os.path.join(processed_dir, f"cleaned_{filename}")
     cleaned_df.to_csv(save_path, index=False)
-    logs.append(f"💾 Cleaned file saved to: {save_path}")
+    # logs.append(f"Cleaned file saved to: {save_path}")  # Removed - download buttons available
 
     return cleaned_df, save_path, logs, imputed_cells
 
@@ -80,7 +80,7 @@ def detect_and_handle_outliers(df, method='zscore', action='remove', col_x=None,
     numeric_cols = df.select_dtypes(include=[np.number]).columns
 
     if len(numeric_cols) == 0:
-        logs.append("⚠ No numeric columns found for outlier detection.")
+        logs.append("No numeric columns found for outlier detection.")
         return df, logs, None, outlier_rows
 
     if method == 'zscore':
@@ -90,7 +90,7 @@ def detect_and_handle_outliers(df, method='zscore', action='remove', col_x=None,
             outlier_rows = df[outlier_mask]
             logs.append(f"Z-score method: Detected {len(outlier_rows)} outliers.")
         except Exception as e:
-            logs.append(f"❌ Error in Z-score calculation: {str(e)}")
+            logs.append(f"Error in Z-score calculation: {str(e)}")
             return df, logs, None, outlier_rows
     
     elif method == 'iqr':
@@ -102,14 +102,14 @@ def detect_and_handle_outliers(df, method='zscore', action='remove', col_x=None,
                 
                 # Check for division by zero
                 if IQR == 0:
-                    logs.append(f"⚠ Column '{col}' has IQR = 0, skipping outlier detection.")
+                    logs.append(f"Column '{col}' has IQR = 0, skipping outlier detection.")
                     continue
                     
                 mask = (df[col] < (Q1 - 1.5 * IQR)) | (df[col] > (Q3 + 1.5 * IQR))
                 outlier_info.extend(df[mask].to_dict('records'))
                 outlier_rows = pd.concat([outlier_rows, df[mask]])
             except Exception as e:
-                logs.append(f"❌ Error processing column '{col}' with IQR method: {str(e)}")
+                logs.append(f"Error processing column '{col}' with IQR method: {str(e)}")
                 continue
                 
         logs.append(f"IQR method: Detected {len(outlier_rows)} outliers.")
@@ -127,7 +127,7 @@ def detect_and_handle_outliers(df, method='zscore', action='remove', col_x=None,
                 df_handled[col] = np.where(df[col] < lower, lower,
                                      np.where(df[col] > upper, upper, df[col]))
             except Exception as e:
-                logs.append(f"❌ Error transforming outliers in column '{col}': {str(e)}")
+                logs.append(f"Error transforming outliers in column '{col}': {str(e)}")
                 continue
         logs.append(f"Transformed outliers by capping values at 1st and 99th percentiles.")
 

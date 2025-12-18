@@ -28,8 +28,9 @@
             --text-primary: #e4e4e7;
             --text-secondary: #a1a1aa;
             --border-color: #27272a;
-            --accent-primary: #3b82f6;
-            --accent-secondary: #8b5cf6;
+            --accent-primary: #1f5156;
+            --accent-secondary: #2d7a82;
+            --accent-dark: #14383c;
             --shadow: rgba(0, 0, 0, 0.5);
         }
 
@@ -50,14 +51,14 @@
         .header {
             background: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
-            padding: 16px 32px;
+            padding: 20px 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             position: sticky;
             top: 0;
             z-index: 100;
-            box-shadow: 0 2px 8px var(--shadow);
         }
 
         .logo {
@@ -73,44 +74,81 @@
         }
 
         .theme-toggle {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
+            background: transparent;
+            border: 1.5px solid var(--border-color);
             padding: 8px 16px;
             border-radius: 8px;
             cursor: pointer;
             font-size: 14px;
             font-weight: 500;
             color: var(--text-primary);
-            transition: all 0.2s;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .theme-toggle:hover {
-            background: var(--accent-primary);
-            color: white;
+            border-color: var(--accent-primary);
+            background: rgba(31, 81, 86, 0.05);
         }
 
         .user-badge {
-            color: var(--text-secondary);
+            background: rgba(31, 81, 86, 0.08);
+            border: 1.5px solid rgba(31, 81, 86, 0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
             font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-badge:hover {
+            background: rgba(31, 81, 86, 0.12);
+            border-color: var(--accent-primary);
+            transform: translateY(-1px);
         }
 
         .user-badge strong {
-            color: var(--text-primary);
+            color: var(--accent-primary);
+        }
+
+        .user-badge svg {
+            color: var(--accent-primary);
         }
 
         .logout-btn {
-            background: #dc3545;
+            background: var(--accent-primary);
             color: white;
-            padding: 8px 20px;
+            padding: 8px 16px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-weight: 500;
             font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .logout-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(31, 81, 86, 0.3);
+        }
+
+        .logout-btn.danger {
+            background: #dc3545;
+        }
+
+        .logout-btn.danger:hover {
             background: #c82333;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
         }
 
         /* Container */
@@ -202,33 +240,36 @@
         }
 
         .btn-success {
-            background: #28a745;
+            background: var(--accent-primary);
             color: white;
         }
 
         .btn-success:hover {
+            background: var(--accent-secondary);
             transform: scale(1.02);
-            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            box-shadow: 0 4px 12px rgba(31, 81, 86, 0.3);
         }
 
         .btn-warning {
-            background: #ffc107;
-            color: #000;
+            background: var(--accent-secondary);
+            color: white;
         }
 
         .btn-warning:hover {
+            background: var(--accent-primary);
             transform: scale(1.02);
-            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+            box-shadow: 0 4px 12px rgba(31, 81, 86, 0.3);
         }
 
         .btn-danger {
-            background: #dc3545;
+            background: var(--accent-dark);
             color: white;
         }
 
         .btn-danger:hover {
+            background: var(--accent-primary);
             transform: scale(1.02);
-            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+            box-shadow: 0 4px 12px rgba(31, 81, 86, 0.3);
         }
 
         /* Table */
@@ -303,22 +344,26 @@
 
         /* Messages */
         .alert {
-            padding: 14px 18px;
-            border-radius: 6px;
+            padding: 16px 20px;
+            border-radius: 8px;
             margin: 16px 0;
             font-size: 14px;
+            font-weight: 500;
+            border-left: 4px solid;
         }
 
         .alert-error {
-            background: rgba(220, 53, 69, 0.1);
-            border: 1px solid #dc3545;
-            color: #dc3545;
+            background: rgba(220, 53, 69, 0.08);
+            border-left-color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.2);
+            color: #721c24;
         }
 
         .alert-success {
-            background: rgba(40, 167, 69, 0.1);
-            border: 1px solid #28a745;
-            color: #28a745;
+            background: rgba(31, 81, 86, 0.08);
+            border-left-color: var(--accent-primary);
+            border: 1px solid rgba(31, 81, 86, 0.2);
+            color: var(--accent-dark);
         }
 
         /* Single Chart Section */
@@ -639,6 +684,98 @@
             outline: none;
             border-color: var(--accent-primary);
         }
+
+        /* Toast Notification */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--accent-primary);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Feedback Button */
+        #feedback-button {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--accent-secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(31, 81, 86, 0.3);
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+
+        #feedback-button:hover {
+            background: var(--accent-primary);
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(31, 81, 86, 0.4);
+        }
+
+        /* Logout Modal */
+        .logout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .logout-modal h3 {
+            color: var(--accent-primary);
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        .logout-modal p {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .logout-modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
     </style>
 </head>
 
@@ -651,20 +788,33 @@
                 <div style="font-size: 26px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px;">
                     ValueLens</div>
                 <div
-                    style="font-size: 8px; color: #95a5a6; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.6;">
+                    style="font-size: 8px; color: #1c4b4f; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.6;">
                     POWERED BY AIMIKO</div>
             </div>
         </div>
         <div class="header-actions">
             <button class="theme-toggle" onclick="toggleTheme()">
-                <span id="theme-icon">☀️</span> <span id="theme-text">Light</span>
+                <span id="theme-icon">☀</span>
+                <span id="theme-text">Light</span>
             </button>
-            <div class="user-badge">
-                <strong>{{ username }}</strong>
-            </div>
-            <a href="/profile"><button class="logout-btn"
-                    style="background: var(--accent-primary);">Profile</button></a>
-            <a href="/logout"><button class="logout-btn">Logout</button></a>
+            <a href="/profile" style="text-decoration: none;">
+                <div class="user-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="8" r="4" />
+                        ```
+                        <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+                    </svg>
+                    <strong>{{ username }}</strong>
+                </div>
+            </a>
+            <a href="#" onclick="showLogoutModal(event)"><button class="logout-btn danger">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 6v6" />
+                    </svg>
+                    Logout
+                </button></a>
         </div>
     </div>
 
@@ -672,11 +822,11 @@
     <div class="container">
         <!-- Alerts -->
         {% if error %}
-        <div class="alert alert-error">❌ {{ error }}</div>
+        <div class="alert alert-error">{{ error }}</div>
         {% endif %}
 
         {% if success %}
-        <div class="alert alert-success">✅ {{ success }}</div>
+        <div class="alert alert-success">{{ success }}</div>
         {% endif %}
 
         <!-- Upload Section -->
@@ -771,20 +921,18 @@
             <div class="table-wrapper">
                 {{ table_data|safe }}
             </div>
-            {% if session.get('processed_ready') %}
             <div style="padding: 16px; text-align: center; border-top: 1px solid var(--border-color);">
-                <a href="/download_processed" class="btn btn-success">
-                    Download Processed CSV
+                <a href="/download_csv" class="btn btn-primary" style="text-decoration: none;">
+                    Download CSV
                 </a>
             </div>
-            {% endif %}
         </div>
         {% endif %}
 
         <!-- Outlier Detection -->
         {% if show_outlier_section or outlier_logs %}
         <div class="card">
-            <div class="card-header">📊 Outlier Detection</div>
+            <div class="card-header">Outlier Detection</div>
             <form action="/detect_outliers" method="POST">
                 <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">Detection
                     Method:</label>
@@ -859,16 +1007,21 @@
 
         {% if post_outlier_table %}
         <div class="card">
-            <div class="card-header">✅ Final Dataset</div>
+            <div class="card-header">Final Dataset</div>
             <div class="table-wrapper">
                 {{ post_outlier_table|safe }}
+            </div>
+            <div style="padding: 16px; text-align: center; border-top: 1px solid var(--border-color);">
+                <a href="/download_csv" class="btn btn-primary" style="text-decoration: none;">
+                    Download CSV
+                </a>
             </div>
         </div>
         {% endif %}
 
         <!-- Single Chart Visualization -->
         <div class="card">
-            <div class="card-header">📈 Single Chart Visualization</div>
+            <div class="card-header">Single Chart Visualization</div>
             <form id="single-chart-form">
                 <div class="grid">
                     <select name="chart_type" id="chart_type" required>
@@ -899,29 +1052,44 @@
             </form>
 
             <div id="single-chart-wrapper" style="display: none;">
-                <button class="btn btn-success" onclick="downloadChart()" style="margin-bottom: 16px;">
-                    Download Chart as Image
-                </button>
                 <div class="chart-container">
                     <canvas id="myChart"></canvas>
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn btn-primary" onclick="downloadChart()">
+                        Download Chart as Image
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Dashboard (Multiple Charts) -->
         <div class="card">
-            <div class="card-header">📊 Dashboard - Multiple Charts</div>
+            <div class="card-header">Dashboard - Multiple Charts</div>
             <div style="margin-bottom: 16px;">
                 <button class="btn btn-primary" onclick="addChartConfig()">+ Add Chart</button>
                 <button class="btn btn-success" onclick="generateDashboard()">Generate All Charts</button>
                 <button class="btn btn-warning" onclick="clearDashboard()">Clear Dashboard</button>
-                <button class="btn btn-primary" onclick="saveDashboard()" id="save-dashboard-btn">💾 Save
-                    Dashboard</button>
             </div>
 
             <div id="chart-configs"></div>
 
             <div id="dashboard"></div>
+
+            <!-- Save Dashboard Section (shows after charts generated) -->
+            <div id="save-dashboard-section"
+                style="display: none; margin-top: 24px; padding: 20px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="margin-bottom: 16px;">
+                    <label
+                        style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Dashboard
+                        Name:</label>
+                    <input type="text" id="dashboard-name-input" placeholder="Enter dashboard name..."
+                        style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px;">
+                </div>
+                <button class="btn btn-primary" onclick="generateShareLink()" style="width: 100%;">
+                    Generate Share Link
+                </button>
+            </div>
 
             <!-- Share Link Display -->
             <div id="share-link-container"
@@ -959,7 +1127,37 @@
         <button id="bot-button" onclick="toggleBot()">💬</button>
     </div>
 
+    <!-- Feedback Button -->
+    <button id="feedback-button" onclick="openFeedbackForm()" title="Share Feedback">📝</button>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logout-modal" class="logout-modal">
+        <div class="logout-modal-content">
+            <h3>Before you go...</h3>
+            <p>We'd love to hear your feedback to make ValueLens better!</p>
+            <div class="logout-modal-buttons">
+                <button class="btn btn-primary" onclick="openFeedbackAndLogout()">Share Feedback</button>
+                <button class="btn btn-secondary" onclick="skipAndLogout()">Skip</button>
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // Toast Notification Function
+        function showToast(message, duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(400px)';
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
         // Theme Toggle
         function toggleTheme() {
             const body = document.body;
@@ -967,8 +1165,34 @@
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             body.setAttribute('data-theme', newTheme);
 
-            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '☾' : '☀';
             document.getElementById('theme-text').textContent = newTheme === 'dark' ? 'Dark' : 'Light';
+        }
+
+        // Feedback Functions
+        function openFeedbackForm() {
+            window.open('https://forms.gle/TcUVXHARMs6JAJQbA', '_blank', 'width=700,height=800');
+        }
+
+        // Logout Modal Functions
+        function showLogoutModal(event) {
+            event.preventDefault();
+            document.getElementById('logout-modal').style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logout-modal').style.display = 'none';
+        }
+
+        function openFeedbackAndLogout() {
+            openFeedbackForm();
+            setTimeout(() => {
+                window.location.href = '/logout';
+            }, 1000);
+        }
+
+        function skipAndLogout() {
+            window.location.href = '/logout';
         }
 
         // Download Chart as Image
@@ -1173,22 +1397,71 @@
                     });
                 }
             } catch (error) {
-                alert('Failed to generate dashboard');
+                showToast('Failed to generate dashboard');
             }
 
-            // Show save button if charts were generated
+            // Show save section if charts were generated
             const dashboard = document.getElementById('dashboard');
             if (dashboard.children.length > 0) {
-                document.getElementById('save-dashboard-btn').style.display = 'inline-block';
+                document.getElementById('save-dashboard-section').style.display = 'block';
             }
         }
 
         function clearDashboard() {
             document.getElementById('chart-configs').innerHTML = '';
             document.getElementById('dashboard').innerHTML = '';
-            document.getElementById('save-dashboard-btn').style.display = 'none';
+            document.getElementById('save-dashboard-section').style.display = 'none';
             document.getElementById('share-link-container').style.display = 'none';
+            document.getElementById('dashboard-name-input').value = '';
             window.generatedChartConfigs = [];
+        }
+
+        async function generateShareLink() {
+            const dashboardName = document.getElementById('dashboard-name-input').value.trim();
+
+            if (!dashboardName) {
+                showToast('Please enter a dashboard name');
+                return;
+            }
+
+            const charts = window.generatedChartConfigs || [];
+
+            if (charts.length === 0) {
+                showToast('No charts to save! Generate some charts first.');
+                return;
+            }
+
+            if (charts.length > 4) {
+                showToast('Maximum 4 charts allowed per dashboard');
+                return;
+            }
+
+            try {
+                const response = await fetch('/save_dashboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dashboard_name: dashboardName,
+                        charts: charts
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Show share link
+                    document.getElementById('share-link-input').value = data.share_url;
+                    document.getElementById('share-link-container').style.display = 'block';
+                    document.getElementById('save-dashboard-section').style.display = 'none';
+
+                    // Show toast notification
+                    showToast('Make it public in your Profile page', 3000);
+                } else {
+                    showToast('Error: ' + data.error);
+                }
+            } catch (error) {
+                showToast('Failed to save dashboard');
+            }
         }
 
         async function saveDashboard() {
@@ -1224,7 +1497,7 @@
                     // Show share link
                     document.getElementById('share-link-input').value = data.share_url;
                     document.getElementById('share-link-container').style.display = 'block';
-                    alert('Dashboard saved successfully!');
+                    alert('Dashboard saved successfully! View it in your Profile page.');
                 } else {
                     alert('Error: ' + data.error);
                 }
@@ -1251,7 +1524,18 @@
 
         function toggleBot() {
             const botWindow = document.getElementById('bot-window');
+            const isOpening = !botWindow.classList.contains('active');
             botWindow.classList.toggle('active');
+
+            // Show greeting on first open
+            if (isOpening && conversationHistory.length === 0) {
+                showBotGreeting();
+            }
+        }
+
+        function showBotGreeting() {
+            const greeting = "Hello! I'm AIMIKO, your data analyst assistant.\n\nI can help you analyze your dataset and answer questions about your data.\n\nWhat would you like to know?";
+            addBotMessage(greeting, false);
         }
 
         function addBotMessage(content, isUser, isTyping = false) {
@@ -1264,9 +1548,9 @@
             }
 
             msgDiv.innerHTML = `
-                ${!isUser ? '<div class="bot-avatar ai">🤖</div>' : ''}
+                ${!isUser ? '<div class="bot-avatar ai">AI</div>' : ''}
                 <div class="bot-content">${content}</div>
-                ${isUser ? '<div class="bot-avatar user">👤</div>' : ''}
+                ${isUser ? '<div class="bot-avatar user">You</div>' : ''}
             `;
 
             botMessages.appendChild(msgDiv);

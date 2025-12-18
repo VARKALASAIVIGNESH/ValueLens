@@ -36,11 +36,15 @@
         .header {
             background: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
-            padding: 16px 32px;
+            padding: 20px 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 8px var(--shadow);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
         }
 
         .logo {
@@ -70,10 +74,19 @@
         .btn-primary {
             background: var(--accent-primary);
             color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
         }
 
         .btn-primary:hover {
-            background: #0b5ed7;
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(31, 81, 86, 0.3);
         }
 
         .btn-secondary {
@@ -88,8 +101,63 @@
         }
 
         .btn-success {
-            background: var(--success);
+            background: var(--accent-secondary);
             color: white;
+        }
+
+        .btn-success:hover {
+            background: var(--accent-primary);
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle {
+            background: transparent;
+            border: 1.5px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+            background: rgba(31, 81, 86, 0.05);
+        }
+
+        .logout-btn {
+            background: var(--accent-primary);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logout-btn:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(31, 81, 86, 0.3);
+        }
+
+        .logout-btn.danger {
+            background: #dc3545;
+        }
+
+        .logout-btn.danger:hover {
+            background: #c82333;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
         }
 
         .container {
@@ -99,12 +167,38 @@
         }
 
         .profile-header {
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            background: linear-gradient(135deg, #1f5156 0%, #2d7a82 50%, #3a9199 100%);
             color: white;
-            padding: 48px 32px;
-            border-radius: 12px;
+            padding: 60px 40px;
+            border-radius: 16px;
             margin-bottom: 32px;
             text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 81, 86, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-20px, -20px);
+            }
         }
 
         .profile-name {
@@ -132,6 +226,13 @@
             padding: 24px;
             text-align: center;
             box-shadow: 0 2px 8px var(--shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(31, 81, 86, 0.15);
+            border-color: var(--accent-primary);
         }
 
         .stat-value {
@@ -151,17 +252,25 @@
         .section {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 2px 8px var(--shadow);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            box-shadow: 0 8px 32px rgba(31, 81, 86, 0.12);
         }
 
         .section-title {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
             color: var(--text-primary);
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--accent-primary);
+            display: inline-block;
         }
 
         .activity-item {
@@ -270,8 +379,19 @@
             </div>
         </div>
         <div class="header-actions">
-            <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
-            <a href="/logout" class="btn btn-danger">Logout</a>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">☀</span>
+                <span id="theme-text">Light</span>
+            </button>
+            <a href="/dashboard"><button class="btn-primary">Back to Dashboard</button></a>
+            <a href="/logout"><button class="logout-btn danger">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 6v6" />
+                    </svg>
+                    Logout
+                </button></a>
         </div>
     </div>
 
@@ -435,6 +555,17 @@
             } catch (error) {
                 alert('Error: ' + error);
             }
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '☾' : '☀';
+            document.getElementById('theme-text').textContent = newTheme === 'dark' ? 'Dark' : 'Light';
         }
     </script>
 </body>
