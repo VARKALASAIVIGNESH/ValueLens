@@ -38,3 +38,4 @@ Thumbs.db
 # Testing
 test*.py
 test*.html
+setup_brevo.txt
